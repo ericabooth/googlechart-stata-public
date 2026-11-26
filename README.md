@@ -46,6 +46,12 @@ Requires Stata 17 or newer.
 The package is self-contained — `googlechart.ado`, the helper ado files, the engine, and the helpfile install together. No external Stata dependencies.
 
 ```stata
+ssc install googlechart
+```
+
+To install the development version from this repository instead:
+
+```stata
 net install googlechart, from("https://raw.githubusercontent.com/ericabooth/googlechart-stata-public/main/") replace force
 help googlechart
 ```
