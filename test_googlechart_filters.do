@@ -1,4 +1,4 @@
-*! test_googlechart_filters.do  v0.1.5
+*! test_googlechart_filters.do  v0.1.8
 *!
 *!   Regression test for filters().  Writes one page per case to
 *!   `c(pwd)'/googlechart_filters_out/ and checks, in Stata, that every page
@@ -13,6 +13,9 @@
 *!          pie / donut / histogram / geo / timeline / divbar with filters
 *!     f16  table with filters() but no tablesearch
 *!     f17  filter values holding & < > " $ and </script>, plus missing
+*!     f18  divbar layout (Neutral split across zero, legend in level order,
+*!          darkest color on the strongest level) and one title per page;
+*!          the drawn-layout checks run the page under Node.js when present
 *!
 *!   The pages also need a browser to prove the chart redraws; open any of
 *!   them, change a filter, and the chart, row count and data table update.
@@ -184,6 +187,90 @@ mata: st_local("_hit", strofreal(strpos(invtokens(cat(st_local("out") + "/f17_ti
 if !`_hit' {
     display as error "FAIL: f17 lost the dollar sign in a filter value"
     exit 9
+}
+
+*-----------------------------------------------------------------------------
+* f18 -- divbar layout and chart titles (v0.1.8).  The book's Chapter 10 call.
+*   v0.1.7 drew the whole Neutral share right of zero, gave Disagree a darker
+*   red than Strongly disagree, listed the legend as Disagree, Strongly
+*   disagree, Neutral, ..., and drew the title twice (page heading plus the
+*   chart's own title) on every chart type that has one.
+*-----------------------------------------------------------------------------
+clear
+input str90 q str18 response byte share
+"Texas is on the right track investing in K-12 education" "Strongly disagree" 18
+"Texas is on the right track investing in K-12 education" "Disagree"          20
+"Texas is on the right track investing in K-12 education" "Neutral"           14
+"Texas is on the right track investing in K-12 education" "Agree"             34
+"Texas is on the right track investing in K-12 education" "Strongly agree"    14
+"Higher education is affordable for most Texas families"  "Strongly disagree" 33
+"Higher education is affordable for most Texas families"  "Disagree"          31
+"Higher education is affordable for most Texas families"  "Neutral"           16
+"Higher education is affordable for most Texas families"  "Agree"             15
+"Higher education is affordable for most Texas families"  "Strongly agree"     5
+end
+googlechart share, name(q) level(response) type(divbar)    ///
+    levelorder("Strongly disagree|Disagree|Neutral|Agree|Strongly agree") ///
+    centerlevel(Neutral) download datatable downloadpos(below) ///
+    title("Texans on state policy (illustrative survey data)") ///
+    noopen export("`out'/f18_divbar_book.html")
+
+* The title is drawn once, as the page heading: no renderer passes it to
+* Google Charts as well.  (Text check on the written page; needs no Node.)
+foreach f in f18_divbar_book f09_bubble_time f10_bubble f01_column_tip {
+    mata: st_local("_hit", strofreal(strpos(invtokens(cat(st_local("out") + "/`f'.html")', char(10)), "title: meta.title") > 0))
+    if `_hit' {
+        display as error "FAIL: `f' passes title() to the chart as well as the page heading"
+        exit 9
+    }
+}
+_gcf_has, file("`out'/f18_divbar_book.html") ///
+    text(`"<h1>Texans on state policy (illustrative survey data)</h1>"')
+
+* What the engine hands to chart.draw(): run the page's own JavaScript under
+* Node.js (test_googlechart_drawn.js, next to this file).  Skipped, with a
+* note, when Node.js is not installed.
+local node ""
+foreach n in /opt/homebrew/bin/node /usr/local/bin/node /usr/bin/node {
+    capture confirm file "`n'"
+    if !_rc & "`node'" == "" local node "`n'"
+}
+if "`node'" == "" {
+    tempfile _nv
+    capture shell node --version > "`_nv'"
+    capture confirm file "`_nv'"
+    if !_rc {
+        mata: st_local("_hit", strofreal(strpos(invtokens(cat(st_local("_nv"))', char(10)), "v") == 1))
+        if `_hit' local node "node"
+    }
+}
+capture confirm file "`c(pwd)'/test_googlechart_drawn.js"
+if _rc | "`node'" == "" {
+    display as text "  skip: drawn-layout checks need Node.js and test_googlechart_drawn.js in `c(pwd)'"
+}
+else {
+    foreach f in f18_divbar_book f09_bubble_time f10_bubble {
+        capture erase "`out'/`f'.drawn.json"
+        shell "`node'" "`c(pwd)'/test_googlechart_drawn.js" "`out'/`f'.html" "`out'/`f'.drawn.json"
+        capture confirm file "`out'/`f'.drawn.json"
+        if _rc {
+            display as error "FAIL: Node.js could not run the engine in `f'.html"
+            exit 9
+        }
+        _gcf_has, file("`out'/`f'.drawn.json") text(`""title":"""')
+    }
+    * Legend (the first series) in level order; Neutral split half each side
+    * of zero, tooltips showing the full 14; drawn series stack from zero out;
+    * Strongly disagree gets the darkest red; the data table keeps the shares
+    * as given, in level order.
+    _gcf_has, file("`out'/f18_divbar_book.drawn.json") text( ///
+        `""cols":["Item","Strongly disagree","Disagree","Neutral","Agree","Strongly agree","Neutral","Disagree","Strongly disagree","Neutral","Agree","Strongly agree"]"' ///
+        `"0,0,0,0,0,{"v":-7,"f":"14"},-20,-18,{"v":7,"f":"14"},34,14]"' ///
+        `"0,0,0,0,0,{"v":-8,"f":"16"},-31,-33,{"v":8,"f":"16"},15,5]"' ///
+        `""colors":["#8c0d25","#cf3535","#e2e8f0","#bbd8eb","#7eb0d2","#e2e8f0","#cf3535","#8c0d25","#e2e8f0","#bbd8eb","#7eb0d2"]"' ///
+        `""0":{"enableInteractivity":false}"' `""5":{"visibleInLegend":false}"' ///
+        `""export_cols":["Item","Strongly disagree","Disagree","Neutral","Agree","Strongly agree"]"' ///
+        `"["Texas is on the right track investing in K-12 education",18,20,14,34,14]"')
 }
 
 display as result _n "test_googlechart_filters: all Stata-side checks passed."

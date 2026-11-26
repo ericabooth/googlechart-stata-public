@@ -109,6 +109,13 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ## Changelog
 
+### v0.1.8
+
+- **Fix: `type(divbar)` drew the whole center level (for example Neutral) right of zero.** It is now split, half on each side of zero, as the `centerlevel()` name implies. Its tooltip shows the full share.
+- **Fix: `type(divbar)` shaded Disagree darker than Strongly disagree.** On both sides the color now darkens from the center out, so the strongest level gets the darkest color.
+- **Fix: the `type(divbar)` legend did not follow the level order** (it read Disagree, Strongly disagree, Neutral, ...). It now follows `levelorder()`. The data table and CSV download list the shares as given, one column per level in that order.
+- **Fix: the title appeared twice**, as the page heading and again inside the chart, on every chart type that draws a title (column, bar, line, area, combo, pie, donut, scatter, bubble, histogram, divbar). It is now drawn once, as the page heading. A PNG download no longer includes the title.
+
 ### v0.1.7
 
 - The value axis of `bar`, `column`, and `area` charts always includes zero, so bar lengths are proportional to the values. Google Charts' automatic scaling used to start the axis near the smallest value, which exaggerated differences between bars.
