@@ -13,7 +13,7 @@
 *!          pie / donut / histogram / geo / timeline / divbar with filters
 *!     f16  table with filters() but no tablesearch
 *!     f17  filter values holding & < > " $ and </script>, plus missing
-*!     f18  divbar layout (Neutral split across zero, legend in level order,
+*!     f18  divbar splitcenter layout (Neutral split across zero, legend in level order,
 *!          darkest color on the strongest level) and one title per page;
 *!          the drawn-layout checks run the page under Node.js when present
 *!
@@ -211,9 +211,16 @@ input str90 q str18 response byte share
 end
 googlechart share, name(q) level(response) type(divbar)    ///
     levelorder("Strongly disagree|Disagree|Neutral|Agree|Strongly agree") ///
-    centerlevel(Neutral) download datatable downloadpos(below) ///
+    centerlevel(Neutral) splitcenter download datatable downloadpos(below) ///
     title("Texans on state policy (illustrative survey data)") ///
     noopen export("`out'/f18_divbar_book.html")
+* f19 -- the same chart without splitcenter: the default layout, with the
+* whole Neutral share just right of zero.
+googlechart share, name(q) level(response) type(divbar)    ///
+    levelorder("Strongly disagree|Disagree|Neutral|Agree|Strongly agree") ///
+    centerlevel(Neutral) download datatable downloadpos(below) ///
+    title("Texans on state policy (illustrative survey data)") ///
+    noopen export("`out'/f19_divbar_default.html")
 
 * The title is drawn once, as the page heading: no renderer passes it to
 * Google Charts as well.  (Text check on the written page; needs no Node.)
@@ -249,7 +256,7 @@ if _rc | "`node'" == "" {
     display as text "  skip: drawn-layout checks need Node.js and test_googlechart_drawn.js in `c(pwd)'"
 }
 else {
-    foreach f in f18_divbar_book f09_bubble_time f10_bubble {
+    foreach f in f18_divbar_book f19_divbar_default f09_bubble_time f10_bubble {
         capture erase "`out'/`f'.drawn.json"
         shell "`node'" "`c(pwd)'/test_googlechart_drawn.js" "`out'/`f'.html" "`out'/`f'.drawn.json"
         capture confirm file "`out'/`f'.drawn.json"
@@ -271,6 +278,10 @@ else {
         `""0":{"enableInteractivity":false}"' `""5":{"visibleInLegend":false}"' ///
         `""export_cols":["Item","Strongly disagree","Disagree","Neutral","Agree","Strongly agree"]"' ///
         `"["Texas is on the right track investing in K-12 education",18,20,14,34,14]"')
+    * Default layout: Neutral whole, just right of zero.
+    _gcf_has, file("`out'/f19_divbar_default.drawn.json") text( ///
+        `""cols":["Item","Disagree","Strongly disagree","Neutral","Agree","Strongly agree"]"' ///
+        `"-20,-18,14,34,14]"' `"-31,-33,16,15,5]"')
 }
 
 display as result _n "test_googlechart_filters: all Stata-side checks passed."

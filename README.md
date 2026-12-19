@@ -109,6 +109,12 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ## Changelog
 
+### v0.1.9
+
+- **`type(divbar)`: the default layout draws the `centerlevel()` level just right of zero, as in 0.1.7 and earlier.** The new `splitcenter` option gives the 0.1.8 layout: the center level split half on each side of zero, each side darkening from the center out, and the legend in `levelorder()`.
+- **Fix: `type(geo)` with `scheme(rdbu)` or `scheme(rdylgn)` was not diverging.** The map used only the first five colors of the ramp, so it ran from dark red to near white and the highest values came out white. The map now uses the whole ramp, from red through the light center to blue (or green).
+- **Fix: `type(geo)` with `reds`, `greens`, `oranges`, `purples`, or `viridis` used only the light half of the ramp.** It now uses five colors spread from the lightest to the darkest.
+
 ### v0.1.8
 
 - **Fix: `type(divbar)` drew the whole center level (for example Neutral) right of zero.** It is now split, half on each side of zero, as the `centerlevel()` name implies. Its tooltip shows the full share.
