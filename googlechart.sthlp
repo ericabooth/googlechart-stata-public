@@ -37,14 +37,14 @@
 {pstd}
 {cmd:googlechart} renders an interactive Google Charts visualization from a
 long-form Stata dataset and writes a self-contained HTML file.  The package
-is a {bf:sibling} to sparkta2, not a replacement: sparkta2 ships D3 and
+is a {bf:sibling} to sparkta2 and does not replace it: sparkta2 ships D3 and
 TopoJSON inline (offline-capable), while googlechart uses the Google Charts
 loader at gstatic.com (CDN-only, requires network at view time).
 
 {pstd}
 {bf:Use googlechart when:} you want native filter dropdowns / range sliders
 ({help googlechart##filters:filters() option}), polished default tooltips,
-animations on most chart types, and types not in sparkta2 -- bubble, combo,
+animations on most chart types, and types not in sparkta2: bubble, combo,
 timeline, geo (country/state-level), table.
 
 {pstd}
@@ -78,9 +78,9 @@ them, and you do not need them; see
 {synopt :{cmd:donut}}pie with center hole; {cmd:innerradius()} controls hole size{p_end}
 {synopt :{cmd:scatter}}point cloud; two-variable {it:varlist} = (x y){p_end}
 {synopt :{cmd:bubble}}like scatter; two-variable {it:varlist}, plus {cmd:sizevar()} and {cmd:over()} for size/color{p_end}
-{synopt :{cmd:geo}}country / US-state choropleth -- see Limitations{p_end}
+{synopt :{cmd:geo}}country / US-state choropleth; see Limitations{p_end}
 {synopt :{cmd:timeline}}Gantt-style swimlanes; {cmd:startvar()}/{cmd:endvar()} required{p_end}
-{synopt :{cmd:table}}sortable/paginated HTML table -- no chart{p_end}
+{synopt :{cmd:table}}sortable/paginated HTML table (no chart){p_end}
 {synopt :{cmd:histogram}}distribution; one numeric var{p_end}
 {synopt :{cmd:divbar}}Pew-style diverging stacked bar for Likert items{p_end}
 {synoptline}
@@ -111,9 +111,9 @@ them, and you do not need them; see
 {synopt :{cmd:legendpos(}{it:string}{cmd:)}}legend placement for {cmd:pie} and {cmd:donut}: {bf:top} | {bf:right} | {bf:bottom} | {bf:left} | {bf:none}; default {bf:bottom}.  Other chart types place their legend themselves.{p_end}
 {synopt :{cmd:bucketsize(}{it:#}{cmd:)}}explicit histogram bucket width (default auto){p_end}
 {synopt :{cmd:labelwrap(}{it:#}|{bf:none}{cmd:)}}divbar row-label wrap width (default 50 chars; {bf:none} disables){p_end}
-{synopt :{cmd:tablesearch}}free-text Search box above {cmd:type(table)} -- substring match across all columns{p_end}
+{synopt :{cmd:tablesearch}}free-text Search box above {cmd:type(table)}; substring match across all columns{p_end}
 {synopt :{cmd:tableheadersticky}}accepted for compatibility; {cmd:type(table)} headers are sticky on scroll whether or not it is given{p_end}
-{synopt :{cmd:time(}{it:varname}{cmd:)}}for {cmd:type(bubble)}: time dimension that drives a Play button + range slider (requires a {it:panel} -- one row per entity per value of {it:varname}){p_end}
+{synopt :{cmd:time(}{it:varname}{cmd:)}}for {cmd:type(bubble)}: time dimension that drives a Play button + range slider (requires a {it:panel}: one row per entity per value of {it:varname}){p_end}
 {synopt :{cmd:georegion(}{it:string}{cmd:)}}geo region: {bf:world} | {bf:US} | {bf:150} | etc.{p_end}
 {synopt :{cmd:georesolution(}{it:string}{cmd:)}}{bf:countries} | {bf:provinces} | {bf:metros} | {bf:us-states} (alias for {bf:provinces}){p_end}
 {synopt :{cmd:combotypes(}{it:string}{cmd:)}}pipe-separated per-series chart type for {cmd:combo}{p_end}
@@ -171,7 +171,8 @@ column unless you also list it in {cmd:tooltipvars()}.
 {bf:How controls combine.}  A row must pass every control.  A row whose
 filter value is missing is shown only while that control is at {bf:All} (or
 the full range).  With more than one control, a {bf:Reset filters} button
-returns them all to {bf:All}.  If no row passes, the chart area says so.
+returns them all to {bf:All}.  If no row passes, the chart area shows a message
+to that effect.
 
 {pstd}
 {bf:One value per category.}  Bar, column, line, area and combo charts
@@ -185,8 +186,8 @@ the plotted rows repeat a {cmd:name()}/{cmd:over()} combination.
 {pstd}
 {bf:What else follows the filters.}  The row count under the sidebar reads
 {it:n} {bf:of} {it:N} {bf:rows}.  {bf:Download CSV} and {bf:View data table}
-hold the data behind the chart as it is currently filtered, not all rows; for
-{cmd:type(table)} they hold the rows on screen after the filters and the
+contain the data behind the chart as it is currently filtered, not all rows; for
+{cmd:type(table)} they contain the rows on screen after the filters and the
 Search box.  PNG and SVG export the chart as drawn.  Series and slice colors
 stay tied to the unfiltered series, so a series keeps its color when others
 are filtered out.  {cmd:animate} applies to the first draw.
@@ -204,7 +205,7 @@ and plays through the filtered rows.
 
 {pstd}
 {bf:Important:} the output HTML requires network access at view time.  The
-file holds the data and the package's own drawing code (about 75 KB before
+file contains the data and the package's own drawing code (about 75 KB before
 the data), but not the Google Charts library itself: that is fetched from
 the CDN at https://www.gstatic.com/charts/loader.js at view time, and the
 per-chart-type packages (corechart, controls, geochart, timeline, ...) are
@@ -224,7 +225,7 @@ reports), use sparkta2 instead.  See {help sparkta2}.
 support county FIPS, school-district shapes, or any custom GeoJSON.  For
 Texas county / school-district choropleth, use sparkta2.{p_end}
 
-{phang}{bf:No native diverging-bar mode.}  The {cmd:divbar} type fakes it
+{phang}{bf:No native diverging-bar mode.}  The {cmd:divbar} type builds one
 by sign-flipping the negative-side levels and stacking via {cmd:isStacked}.
 The {cmd:centerlevel()} level is drawn just right of zero, or split across
 zero with {cmd:splitcenter}.
@@ -234,7 +235,7 @@ Axis ticks display absolute values via custom {it:format} so readers see
 {phang}{bf:Animation skips some chart types.}  Native Google Charts
 animation supports only Column, Bar, Line, Area, Scatter, Bubble, Combo,
 Candlestick, SteppedArea, and Gauge.  GeoChart, Pie / Donut, Treemap,
-Timeline, Sankey, Table, and Calendar do not animate -- the {cmd:animate}
+Timeline, Sankey, Table, and Calendar do not animate; the {cmd:animate}
 option is silently ignored.  IntersectionObserver-gated initial draw still
 fires for those types; the chart just doesn't ease in.{p_end}
 
@@ -256,7 +257,7 @@ time value (e.g. 51 states {c 215} 10 years = 510 rows).  A single
 cross-section gives the Play control only one frame and nothing moves.{p_end}
 
 {phang}{bf:PDF is intentionally omitted.}  Use your browser's File > Print
-to save the chart as PDF -- a print stylesheet in the HTML hides the
+to save the chart as PDF; a print stylesheet in the HTML hides the
 controls panel and renders only the chart card.{p_end}
 
 
@@ -269,7 +270,7 @@ is in the package's GitHub repository (https://github.com/ericabooth/googlechart
 to the current working directory.{p_end}
 
 
-{dlgtab:1. Column chart -- mean poverty by region}
+{dlgtab:1. Column chart: mean poverty by region}
 
 {phang}{cmd}collapse (mean) poverty_rate, by(region){p_end}
 {phang}{cmd}googlechart poverty_rate, name(region) type(column) ///{p_end}
@@ -312,7 +313,7 @@ band of right-side legend space.  Pass {cmd:legendpos(right)} to restore
 the older layout.{p_end}
 
 
-{dlgtab:5. Bubble chart -- 3+ variable comparison}
+{dlgtab:5. Bubble chart: 3+ variable comparison}
 
 {phang}The first variable is drawn on the x axis and the second on the y axis.{p_end}
 
@@ -324,7 +325,7 @@ the older layout.{p_end}
 {phang}{cmd}    export("05_bubble.html"){p_end}
 
 
-{dlgtab:6. Combo chart -- bars + overlay line}
+{dlgtab:6. Combo chart: bars + overlay line}
 
 {phang}{cmd}googlechart value, name(year) over(metric) type(combo) ///{p_end}
 {phang}{cmd}    combodflt(bars) combotypes("bars|bars|line")       ///{p_end}
@@ -333,7 +334,7 @@ the older layout.{p_end}
 {phang}{cmd}    export("06_combo.html"){p_end}
 
 
-{dlgtab:7. Geo chart -- US state choropleth}
+{dlgtab:7. Geo chart: US state choropleth}
 
 {phang}{it:Important:} only country and US-state level are supported.{p_end}
 {phang}{cmd}googlechart value, name(state_code) type(geo)  ///{p_end}
@@ -343,7 +344,7 @@ the older layout.{p_end}
 {phang}{cmd}    export("07_geo.html"){p_end}
 
 
-{dlgtab:8. Timeline -- Gantt-style swimlanes}
+{dlgtab:8. Timeline: Gantt-style swimlanes}
 
 {phang}{cmd}* Data: one row per session, with name(=row), startvar, endvar.{p_end}
 {phang}{cmd}googlechart, type(timeline) name(session_label) ///{p_end}
@@ -353,7 +354,7 @@ the older layout.{p_end}
 {phang}{cmd}    export("08_timeline.html"){p_end}
 
 
-{dlgtab:9. Table -- searchable, with sticky header}
+{dlgtab:9. Table: searchable, with sticky header}
 
 {phang}A free-text search box can be wired above the rendered table
 using {cmd:tablesearch}; rows filter live by substring match across all
@@ -420,11 +421,11 @@ the Search box searches within what they keep.  See
 {pstd}
 {bf:House style.}  {cmd:tx2036style} and {cmd:scheme(tx2036)} apply the house
 style the authors use at Texas 2036.  They are internal conveniences, off
-unless you ask for them.  With {cmd:tx2036style}, the page asks Google Fonts for
-the Montserrat font when it opens; if that font cannot load (offline or
+unless you ask for them.  With {cmd:tx2036style}, the page requests the
+Montserrat font from Google Fonts when it opens; if that font cannot load (offline or
 blocked), the browser uses a system font and the chart still draws.  No style
 files are needed on your computer, and nothing about the house style can stop
-a chart that does not ask for it.
+a chart made without {cmd:tx2036style}.
 
 {pstd}
 {bf:Mata function.}  To copy the chart data and the drawing code into the page
@@ -441,10 +442,10 @@ uses.
 
 {pstd}
 {bf:Numbers and text in the page.}  Numbers are written at full precision: a
-{cmd:float} variable at the precision a float holds (so 14.2 is written as
+{cmd:float} variable at float precision (so 14.2 is written as
 14.2), and other numeric types so the value reads back exactly (for example,
 an ID of 123456790 or a total of 2.4e12 is written in full).  The page always
-uses a "." decimal point, whatever {cmd:set dp} says.  String values, value
+uses a "." decimal point, whatever the {cmd:set dp} setting.  String values, value
 labels and variable labels are written as they are: {bf:$} and {bf:`} in the data are
 not treated as macros, and quotes, line breaks, tabs and {bf:</} are escaped
 so the page still draws.  In {cmd:title()}, {bf:<} and {bf:>} are shown as

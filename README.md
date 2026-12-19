@@ -2,7 +2,7 @@
 
 **Stata wrapper for the Google Charts (Visualization API) library.**
 
-Create a self-contained interactive HTML page, dashboard, or single embeddable iframe from any Stata dataset. Fourteen chart types, native filter dropdowns, animations, an interactive searchable table, and a Pew-style diverging stacked bar — all from a single command.
+Create a self-contained interactive HTML page, dashboard, or single embeddable iframe from any Stata dataset. The command supports fourteen chart types, native filter dropdowns, animations, an interactive searchable table, and a Pew-style diverging stacked bar.
 
 ```stata
 * Column chart with animate-on-scroll + Export menu
@@ -21,12 +21,12 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 
 <img width="1082" height="633" alt="Screenshot 2026-06-29 at 1 02 27 PM" src="https://github.com/user-attachments/assets/06353fc4-0535-44e3-90a4-5a1ebf7e185d" />
 
-`googlechart` is a sibling — not a replacement — for [sparkta2](https://github.com/ericabooth/Sparkta2_Example_Site). Use sparkta2 when you need a fully offline HTML (briefs, embargoed reports, sub-state geography). Use googlechart for live web embeds, dashboards, polished default tooltips, and chart types sparkta2 doesn't cover (combo, bubble-with-Play, animated line, searchable table, geo).
+`googlechart` is a sibling of [sparkta2](https://github.com/ericabooth/Sparkta2_Example_Site) and does not replace it. Use sparkta2 when you need a fully offline HTML (briefs, embargoed reports, sub-state geography). Use googlechart for live web embeds, dashboards, polished default tooltips, and chart types sparkta2 doesn't cover (combo, bubble-with-Play, animated line, searchable table, geo).
 
 |                            | sparkta2                                                          | googlechart                                                       |
 |----------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------|
 | **Renderer**               | D3 v7 (bundled inline)                                            | Google Charts (Visualization API)                                 |
-| **Network at view time?**  | No — fully offline                                                | **Yes** — Google's ToS forbids self-hosting `loader.js`           |
+| **Network at view time?**  | No (fully offline)                                                | **Yes**: Google's ToS forbids self-hosting `loader.js`           |
 | **Chart types**            | bar2, line2, donut, divbar, barrace, hexbin, choropleth (county / district), bivariate, points | column, bar, line, area, combo, pie, donut, scatter, bubble, geo, timeline, **searchable table**, histogram, divbar |
 | **Geo resolution**         | Country, state, county, school district                           | Country, US-state level only                                      |
 | **Filter controls**        | Custom d3-based filters / sliders                                 | `filters()`: a dropdown or range slider per variable on every chart type, plus a built-in Search box on `type(table)` |
@@ -43,7 +43,7 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 
 Requires Stata 17 or newer.
 
-The package is self-contained — `googlechart.ado`, the helper ado files, the engine, and the helpfile install together. No external Stata dependencies.
+The package is self-contained: `googlechart.ado`, the helper ado files, the engine, and the helpfile install together, and it has no external Stata dependencies.
 
 ```stata
 ssc install googlechart
@@ -60,7 +60,7 @@ The package ships `googlechart.pkg` and `stata.toc`, so Stata's installer picks 
 
 ### Choosing a working folder for the output HTML
 
-All `googlechart` commands write their HTML to the path you give in `export()`. There is no "working directory" the package itself manages — you control where the file lands. A common pattern in scripts:
+All `googlechart` commands write their HTML to the path you give in `export()`. The package does not manage a "working directory" of its own; you control where the file is written. A common pattern in scripts:
 
 ```stata
 local out "`c(pwd)'/charts"
@@ -70,18 +70,18 @@ googlechart ... , export("`out'/01_column.html")
 
 ## Network requirement (read this)
 
-The output HTML loads `https://www.gstatic.com/charts/loader.js` at view time, then fetches per-chart-type packages (corechart, geochart, controls, ...) lazily. This is required by Google's Terms of Service — `loader.js` cannot be self-hosted or bundled into the HTML.
+The output HTML loads `https://www.gstatic.com/charts/loader.js` at view time, then fetches per-chart-type packages (corechart, geochart, controls, ...) lazily. This is required by Google's Terms of Service: `loader.js` cannot be self-hosted or bundled into the HTML.
 
 Consequences:
 
-- The HTML holds your data and the package's own drawing code (about 75 KB before the data), but not the Google Charts library, so it won't render without internet access.
+- The HTML contains your data and the package's own drawing code (about 75 KB before the data), but not the Google Charts library, so it won't render without internet access.
 - Texas county choropleth / school-district maps are NOT supported by Google's GeoChart (it stops at US-state level). Use sparkta2 for sub-state US geography.
 
 ## Colors and the internal house style
 
 Colors come from `scheme()`: `default` (Google Charts' standard series colors, used when you omit the option), `blues`, `reds`, `greens`, `oranges`, `purples`, `rdbu`, `rdylgn`, and `viridis`. Geo charts default to `blues` and diverging bars to `rdbu`.
 
-The `tx2036style` option and the `tx2036` palette are an internal house style used in the authors' own workflows at Texas 2036. They are off unless you ask for them, and you do not need them. With `tx2036style`, the page asks Google Fonts for the Montserrat font; if the font cannot load, the browser uses a system font and the chart still draws. No style files are needed on your computer.
+The `tx2036style` option and the `tx2036` palette are an internal house style used in the authors' own workflows at Texas 2036. They are off unless you ask for them, and you do not need them. With `tx2036style`, the page requests the Montserrat font from Google Fonts; if the font cannot load, the browser uses a system font and the chart still draws. No style files are needed on your computer.
 
 ## Quick start
 
@@ -103,7 +103,7 @@ googlechart poverty_rate, name(region) type(column)             ///
     export("01_column.html")
 ```
 
-For a runnable gallery exercising every chart type, see [test_googlechart.do](test_googlechart.do) in this repository. `net install` does not copy it, so download it from here. [test_googlechart_filters.do](test_googlechart_filters.do) writes one `filters()` page per chart type and checks what each page holds.
+For a runnable gallery exercising every chart type, see [test_googlechart.do](test_googlechart.do) in this repository. `net install` does not copy it, so download it from here. [test_googlechart_filters.do](test_googlechart_filters.do) writes one `filters()` page per chart type and checks what each page contains.
 
 <img width="1286" height="715" alt="Screenshot 2026-06-29 at 1 02 56 PM" src="https://github.com/user-attachments/assets/88dbb18e-5718-464e-929f-b9e4464da4ce" />
 
@@ -128,17 +128,17 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ### v0.1.6
 
-- **Fix: `type(timeline)` drew wrong dates for date-time variables.** A `startvar()` or `endvar()` with a `%tc` or `%tC` format was read as a `%td` day count, so the bars landed thousands of years away. Date-times are now written as ISO date-times (with milliseconds when present). Weekly, monthly, quarterly and half-yearly dates (`%tw`, `%tm`, `%tq`, `%th`) are written as the day their period starts.
+- **Fix: `type(timeline)` drew wrong dates for date-time variables.** A `startvar()` or `endvar()` with a `%tc` or `%tC` format was read as a `%td` day count, so the bars were drawn thousands of years away. Date-times are now written as ISO date-times (with milliseconds when present). Weekly, monthly, quarterly and half-yearly dates (`%tw`, `%tm`, `%tq`, `%th`) are written as the day their period starts.
 
 ### v0.1.5
 
-- **Fix: numbers kept only about 4 significant digits.** Values were written with Stata's default display format, so an ID of 123456790 became `1.235e+08` and -1234567.891 became -1234567.9. Numbers are now written at full precision: `float` variables at the precision a float holds (14.2 stays 14.2), other types so the value reads back exactly.
+- **Fix: numbers kept only about 4 significant digits.** Values were written with Stata's default display format, so an ID of 123456790 became `1.235e+08` and -1234567.891 became -1234567.9. Numbers are now written at full precision: `float` variables at float precision (14.2 stays 14.2), other types so the value reads back exactly.
 - **Fix: `set dp comma` produced a blank chart.** The page always uses a `.` decimal point now.
 - **Fix: `$` and `` ` `` in string data were treated as macros**, so a label like `Revenue $M` lost text. String values, value labels and variable labels are now written as they are.
 - **Fix: a value ending in a double quote stopped the command** with `type mismatch`, r(109).
 - **Fix: line breaks, tabs, other control characters and `</script>`** in data or in `title()` left the chart blank. They are now escaped.
 - **Checks:** `legendpos()` must be `top`, `right`, `bottom`, `left` or `none` (new); `innerradius()` must be greater than 0 and less than 1; `centerlevel()` must name one of the levels. Each gives a clear error, r(198), instead of being accepted silently.
-- **Fix: `filters()` drew a blank chart** ("Invalid column label" / "One or more participants failed to draw()") for column/bar/line/area charts and tables, because the filter variables were never written to the page. Each row now carries its filter values; the page draws its own dropdown (string or value-labeled variable) or low/high range slider (other numeric), and on each change it filters the rows and builds the chart again. `filters()` now works with all fourteen types, with `over()`, `tooltipvars()`, labeled filter variables, and together with `tablesearch` (previously one or the other). The row count, **Download CSV** and **View data table** follow the filters. See `help googlechart##filtersdetail`; regression cases are in `test_googlechart_filters.do`.
+- **Fix: `filters()` drew a blank chart** ("Invalid column label" / "One or more participants failed to draw()") for column/bar/line/area charts and tables, because the filter variables were never written to the page. Each row now includes its filter values; the page draws its own dropdown (string or value-labeled variable) or low/high range slider (other numeric), and on each change it filters the rows and builds the chart again. `filters()` now works with all fourteen types, with `over()`, `tooltipvars()`, labeled filter variables, and together with `tablesearch` (previously one or the other). The row count, **Download CSV** and **View data table** follow the filters. See `help googlechart##filtersdetail`; regression cases are in `test_googlechart_filters.do`.
 - Docs: help example 5 (bubble) now puts the variables in the order its axis titles describe; corrected the page-size statement, the sticky-header sentence, and the location of `test_googlechart.do`.
 
 ### v0.1.4
@@ -155,17 +155,17 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ### v0.1.2
 
-- **Guard: `animate` + `directlabels` on `type(bar)` / `type(column)`.** The annotation-role column that `directlabels` adds makes Google Charts throw on `animation.startup`, leaving the chart blank. `googlechart` now detects this combination, drops `animate`, and prints a note — so you get a chart that draws instead of a page that silently fails. Use one or the other on these types.
+- **Guard: `animate` + `directlabels` on `type(bar)` / `type(column)`.** The annotation-role column that `directlabels` adds makes Google Charts throw on `animation.startup`, leaving the chart blank. `googlechart` now detects this combination, drops `animate`, and prints a note, so you get a chart that draws instead of a page that silently fails. Use one or the other on these types.
 - Documented that `time()` needs a **panel**: one row per entity per value of the time variable (e.g. 51 states × 10 years). A single cross-section gives the Play control only one frame and nothing moves.
 
 ### v0.1.1
 
-- `legendpos(top|right|bottom|left)` — explicit legend placement. Pie / donut default to `bottom`.
-- `tablesearch` — adds a free-text Search box above the rendered `type(table)`. Filters rows by substring match across all columns; row count updates live.
-- `tableheadersticky` — sticky table header on scroll.
-- `directlabels` on `type(bar)` / `type(column)` — value labels above each bar (annotation role, classic corechart).
-- `time(varname)` on `type(bubble)` — adds a Play button + range slider so bubbles animate across the time dimension. Requires a panel (one row per entity per value of the time variable).
-- `animate` on `type(pie)` / `type(donut)` — Google does not honor `animation.startup` for pie / donut. The wrapper substitutes a CSS opacity fade + scale-in on the chart `ready` event so the option is actually visible.
+- `legendpos(top|right|bottom|left)`: explicit legend placement. Pie / donut default to `bottom`.
+- `tablesearch`: adds a free-text Search box above the rendered `type(table)`. Filters rows by substring match across all columns; row count updates live.
+- `tableheadersticky`: sticky table header on scroll.
+- `directlabels` on `type(bar)` / `type(column)`: value labels above each bar (annotation role, classic corechart).
+- `time(varname)` on `type(bubble)`: adds a Play button + range slider so bubbles animate across the time dimension. Requires a panel (one row per entity per value of the time variable).
+- `animate` on `type(pie)` / `type(donut)`: Google does not honor `animation.startup` for pie / donut. The wrapper substitutes a CSS opacity fade + scale-in on the chart `ready` event so the option is actually visible.
 
 ## Author and license
 
