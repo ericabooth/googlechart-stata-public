@@ -167,6 +167,14 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 - `time(varname)` on `type(bubble)`: adds a Play button + range slider so bubbles animate across the time dimension. Requires a panel (one row per entity per value of the time variable).
 - `animate` on `type(pie)` / `type(donut)`: Google does not honor `animation.startup` for pie / donut. The wrapper substitutes a CSS opacity fade + scale-in on the chart `ready` event so the option is actually visible.
 
+## Companion book
+
+`googlechart` is used in Chapter 10 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
 ## Author and license
 
 Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com). 

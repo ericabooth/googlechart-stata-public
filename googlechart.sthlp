@@ -457,6 +457,18 @@ leading {bf:~} itself, but operating systems and Stata versions treat {bf:~}
 differently, so a full path is the safe choice.
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:googlechart} is used in Chapter 10 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {title:Author and acknowledgements}
 
 {pstd}
