@@ -8,8 +8,7 @@ d scatter, bubble, geo (country + US-state level), timeline, table
 d (with built-in free-text search), histogram, divbar (Pew-style
 d diverging stacked bar).  Filter dropdowns and range sliders
 d (filters()) on every type.  Animation on most types.  Neutral
-d default colors; tx2036style, an internal house style used in the
-d author's own workflows, is off by default.
+d default colors.
 d
 d Self-contained -- no external Stata package dependencies.  The output
 d HTML loads https://www.gstatic.com/charts/loader.js, as Google's terms

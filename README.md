@@ -77,11 +77,11 @@ Consequences:
 - The HTML contains your data and the package's own drawing code (about 90 KB before the data), but not the Google Charts library, so it won't render without internet access.
 - Texas county choropleth / school-district maps are NOT supported by Google's GeoChart (it stops at US-state level). Use sparkta2 for sub-state US geography.
 
-## Colors and the internal house style
+## Colors
 
 Colors come from `scheme()`: `default` (Google Charts' standard series colors, used when you omit the option), `blues`, `reds`, `greens`, `oranges`, `purples`, `rdbu`, `rdylgn`, and `viridis`. Geo charts default to `blues`. Diverging bars always use reds and blues, and `scheme()` does not change them.
 
-The `tx2036style` option and the `tx2036` palette are an internal house style used in the author's own workflows at Texas 2036. They are off unless you ask for them, and you do not need them. With `tx2036style`, the page requests the Montserrat font from Google Fonts; if the font cannot load, the browser uses a system font and the chart still draws. No style files are needed on your computer.
+`help googlechart` also lists an internal house style (`tx2036style`). It is off by default, and you do not need it.
 
 ## Quick start
 
