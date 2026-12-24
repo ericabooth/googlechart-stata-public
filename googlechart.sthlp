@@ -56,9 +56,10 @@ choropleth, or you want bivariate / hexbin maps.
 Colors come from {cmd:scheme()}, which selects among the built-in palettes
 ({bf:default}, {bf:blues}, {bf:reds}, {bf:viridis}, and others).  If you omit
 it, {cmd:googlechart} uses {bf:default}, Google Charts' standard series colors;
-{cmd:type(geo)} uses {bf:blues} and {cmd:type(divbar)} uses {bf:rdbu}.  The
+{cmd:type(geo)} uses {bf:blues}.  {cmd:type(divbar)} always uses reds and blues
+and ignores {cmd:scheme()}.  The
 {cmd:tx2036style} option and the {bf:tx2036} palette are an {it:internal} house
-style used in the authors' own workflows.  They are off unless you ask for
+style used in the author's own workflows.  They are off unless you ask for
 them, and you do not need them; see
 {help googlechart##technical:Technical notes}.
 
@@ -100,12 +101,12 @@ them, and you do not need them; see
 {synopt :{cmd:startvar(}{it:varname}{cmd:)}}timeline start: a date ({cmd:%td}, {cmd:%tw}, {cmd:%tm}, {cmd:%tq}, {cmd:%th}), a date-time ({cmd:%tc}, {cmd:%tC}), or a four-digit year{p_end}
 {synopt :{cmd:endvar(}{it:varname}{cmd:)}}timeline end, in the same forms as {cmd:startvar()}{p_end}
 {synopt :{cmd:sizevar(}{it:varname}{cmd:)}}bubble size{p_end}
-{synopt :{cmd:tooltipvars(}{it:varlist}{cmd:)}}extra fields shown in the data table{p_end}
+{synopt :{cmd:tooltipvars(}{it:varlist}{cmd:)}}variables shown as columns in {cmd:type(table)}; the other types ignore it{p_end}
 
 {syntab :Per-type appearance}
 {synopt :{cmd:horizontal}}swap column to bar (or accept the bar default){p_end}
 {synopt :{cmd:stacked}}stacked instead of grouped{p_end}
-{synopt :{cmd:normalize}}stacked + 100% normalised{p_end}
+{synopt :{cmd:normalize}}with {cmd:stacked}, scale each bar to 100%{p_end}
 {synopt :{cmd:directlabels}}values on bars (column/bar, via annotation role); switches pie/donut slice text from value to percentage{p_end}
 {synopt :{cmd:innerradius(}{it:#}{cmd:)}}donut hole fraction, greater than 0 and less than 1 (default 0.45){p_end}
 {synopt :{cmd:legendpos(}{it:string}{cmd:)}}legend placement for {cmd:pie} and {cmd:donut}: {bf:top} | {bf:right} | {bf:bottom} | {bf:left} | {bf:none}; default {bf:bottom}.  Other chart types place their legend themselves.{p_end}
@@ -115,14 +116,14 @@ them, and you do not need them; see
 {synopt :{cmd:tableheadersticky}}accepted for compatibility; {cmd:type(table)} headers are sticky on scroll whether or not it is given{p_end}
 {synopt :{cmd:time(}{it:varname}{cmd:)}}for {cmd:type(bubble)}: time dimension that drives a Play button + range slider (requires a {it:panel}: one row per entity per value of {it:varname}){p_end}
 {synopt :{cmd:georegion(}{it:string}{cmd:)}}geo region: {bf:world} | {bf:US} | {bf:150} | etc.{p_end}
-{synopt :{cmd:georesolution(}{it:string}{cmd:)}}{bf:countries} | {bf:provinces} | {bf:metros} | {bf:us-states} (alias for {bf:provinces}){p_end}
+{synopt :{cmd:georesolution(}{it:string}{cmd:)}}{bf:countries} | {bf:provinces} | {bf:us-states} (alias for {bf:provinces}){p_end}
 {synopt :{cmd:combotypes(}{it:string}{cmd:)}}pipe-separated per-series chart type for {cmd:combo}{p_end}
 {synopt :{cmd:combodflt(}{it:string}{cmd:)}}default chart type per series for {cmd:combo}{p_end}
 
 {syntab :Brand + interactivity}
-{synopt :{cmd:tx2036style}}{it:internal}: the authors' house style (Montserrat font, house colors); off by default{p_end}
+{synopt :{cmd:tx2036style}}{it:internal}: the author's house style (Montserrat font, house colors); off by default{p_end}
 {synopt :{cmd:scheme(}{it:string}{cmd:)}}color palette: {bf:default} | {bf:blues} | {bf:reds} | {bf:greens} | {bf:oranges} | {bf:purples} | {bf:rdbu} | {bf:rdylgn} | {bf:viridis}; default {bf:default}{p_end}
-{synopt :{cmd:download}}include the Export menu (PNG/SVG){p_end}
+{synopt :{cmd:download}}include the Export menu (PNG/SVG); {cmd:type(table)} has no picture to save, so use {cmd:datatable} there for a CSV{p_end}
 {synopt :{cmd:datatable}}add CSV download + "View data table" toggle{p_end}
 {synopt :{cmd:animate}}IntersectionObserver-gated draw (chart appears + animates when scrolled into view){p_end}
 {synopt :{cmd:downloadpos(}{it:string}{cmd:)}}{bf:side} (default) | {bf:below} | {bf:none}{p_end}
@@ -133,10 +134,10 @@ them, and you do not need them; see
 {synopt :{cmd:title(}{it:string}{cmd:)}}{p_end}
 {synopt :{cmd:subtitle(}{it:string}{cmd:)}}{p_end}
 {synopt :{cmd:note(}{it:string}{cmd:)}}page-foot attribution{p_end}
-{synopt :{cmd:xlabel(}{it:string}{cmd:)}}x-axis title{p_end}
-{synopt :{cmd:ylabel(}{it:string}{cmd:)}}y-axis title{p_end}
+{synopt :{cmd:xlabel(}{it:string}{cmd:)}}x-axis title (on {cmd:type(bar)}, the title of the vertical category axis){p_end}
+{synopt :{cmd:ylabel(}{it:string}{cmd:)}}y-axis title (on {cmd:type(bar)}, the title of the horizontal value axis){p_end}
 {synopt :{cmd:namelabel(}{it:string}{cmd:)}}override the category-column display name{p_end}
-{synopt :{cmd:valuelabel(}{it:string}{cmd:)}}override the value-column display name{p_end}
+{synopt :{cmd:valuelabel(}{it:string}{cmd:)}}override the value-column display name ({cmd:pie}, {cmd:donut}, and {cmd:geo} only){p_end}
 {synopt :{cmd:width(}{it:#}{cmd:)}} default 980{p_end}
 {synopt :{cmd:height(}{it:#}{cmd:)}} default 644{p_end}
 
@@ -188,9 +189,10 @@ the plotted rows repeat a {cmd:name()}/{cmd:over()} combination.
 {it:n} {bf:of} {it:N} {bf:rows}.  {bf:Download CSV} and {bf:View data table}
 contain the data behind the chart as it is currently filtered, not all rows; for
 {cmd:type(table)} they contain the rows on screen after the filters and the
-Search box.  PNG and SVG export the chart as drawn.  Series and slice colors
-stay tied to the unfiltered series, so a series keeps its color when others
-are filtered out.  {cmd:animate} applies to the first draw.
+Search box.  For {cmd:type(divbar)} without {cmd:splitcenter}, they list the
+levels left of zero as negative numbers.  PNG and SVG export the chart as drawn.
+Series and slice colors stay tied to the unfiltered series, so a series keeps
+its color when others are filtered out (except on {cmd:type(bubble)}).  {cmd:animate} applies to the first draw.
 
 {pstd}
 {bf:With tablesearch and time().}  On {cmd:type(table)}, {cmd:filters()} and
@@ -204,8 +206,11 @@ and plays through the filtered rows.
 {title:Network requirement}
 
 {pstd}
+{cmd:googlechart} needs Stata 17 or later.
+
+{pstd}
 {bf:Important:} the output HTML requires network access at view time.  The
-file contains the data and the package's own drawing code (about 75 KB before
+file contains the data and the package's own drawing code (about 90 KB before
 the data), but not the Google Charts library itself: that is fetched from
 the CDN at https://www.gstatic.com/charts/loader.js at view time, and the
 per-chart-type packages (corechart, controls, geochart, timeline, ...) are
@@ -228,16 +233,17 @@ Texas county / school-district choropleth, use sparkta2.{p_end}
 {phang}{bf:No native diverging-bar mode.}  The {cmd:divbar} type builds one
 by sign-flipping the negative-side levels and stacking via {cmd:isStacked}.
 The {cmd:centerlevel()} level is drawn just right of zero, or split across
-zero with {cmd:splitcenter}.
+zero with {cmd:splitcenter}.  Without {cmd:splitcenter}, the level next to the
+center on the left gets the darkest red, so Disagree is darker than Strongly
+disagree.
 Axis ticks display absolute values via custom {it:format} so readers see
 "40%, 20%, 0%, 20%, 40%" rather than negative numbers on the left half.{p_end}
 
-{phang}{bf:Animation skips some chart types.}  Native Google Charts
-animation supports only Column, Bar, Line, Area, Scatter, Bubble, Combo,
-Candlestick, SteppedArea, and Gauge.  GeoChart, Pie / Donut, Treemap,
-Timeline, Sankey, Table, and Calendar do not animate; the {cmd:animate}
-option is silently ignored.  IntersectionObserver-gated initial draw still
-fires for those types; the chart just doesn't ease in.{p_end}
+{phang}{bf:Animation skips some chart types.}  Google Charts animates column,
+bar, line, area, combo, scatter, histogram, and diverging bar charts, and bubble
+charts without {cmd:time()}.  {cmd:pie} and {cmd:donut} fade in and scale up
+instead.  For {cmd:geo}, {cmd:timeline}, and {cmd:table}, {cmd:animate} only delays
+the drawing until the chart scrolls into view.{p_end}
 
 {phang}{bf:isHtml tooltips disable PNG export.}  The package does not
 currently turn on isHtml tooltips so PNG export works on all corechart
@@ -365,7 +371,7 @@ visible while you scroll a long table; that is the default for every
 {phang}{cmd}googlechart, type(table)                                     ///{p_end}
 {phang}{cmd}    tooltipvars(region poverty_rate uninsured_rate pop_thou) ///{p_end}
 {phang}{cmd}    tablesearch                                              ///{p_end}
-{phang}{cmd}    download datatable                                       ///{p_end}
+{phang}{cmd}    datatable                                                ///{p_end}
 {phang}{cmd}    title("Texas regions: searchable data table")            ///{p_end}
 {phang}{cmd}    export("09_table.html"){p_end}
 
@@ -420,7 +426,7 @@ the Search box searches within what they keep.  See
 
 {pstd}
 {bf:House style.}  {cmd:tx2036style} and {cmd:scheme(tx2036)} apply the house
-style the authors use at Texas 2036.  They are internal conveniences, off
+style the author uses at Texas 2036.  They are internal conveniences, off
 unless you ask for them.  With {cmd:tx2036style}, the page requests the
 Montserrat font from Google Fonts when it opens; if that font cannot load (offline or
 blocked), the browser uses a system font and the chart still draws.  No style
@@ -460,7 +466,7 @@ differently, so a full path is the safe choice.
 {title:Companion book}
 
 {pstd}
-{cmd:googlechart} is used in Chapter 10 of:{p_end}
+{cmd:googlechart} is used in Chapters 10 and 12 of:{p_end}
 
 {phang}
 Booth, E. A., and E. Teas.  January 2027.
@@ -472,7 +478,7 @@ Booth, E. A., and E. Teas.  January 2027.
 {title:Author and acknowledgements}
 
 {pstd}
-googlechart is by Eric A. Booth, Sr Researcher, Texas2036.org (eric.a.booth@gmail.com), 2026.  Built atop Google Charts
+googlechart is by Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com), 2026.  Built atop Google Charts
 (https://developers.google.com/chart) which is the property of Google LLC
 and is subject to the Google Charts Terms of Service.  This package is
 not affiliated with or endorsed by Google.

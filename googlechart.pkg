@@ -9,11 +9,11 @@ d (with built-in free-text search), histogram, divbar (Pew-style
 d diverging stacked bar).  Filter dropdowns and range sliders
 d (filters()) on every type.  Animation on most types.  Neutral
 d default colors; tx2036style, an internal house style used in the
-d authors' own workflows, is off by default.
+d author's own workflows, is off by default.
 d
 d Self-contained -- no external Stata package dependencies.  The output
-d HTML loads google.charts/loader.js from gstatic.com per Google ToS
-d and therefore requires network access at view time.
+d HTML loads https://www.gstatic.com/charts/loader.js, as Google's terms
+d require, and therefore needs network access at view time.
 d
 d Requires: Stata 17+, network at view time for the resulting HTML.
 d
@@ -26,9 +26,9 @@ d KW: choropleth
 d KW: divbar
 d KW: likert
 d
-d Author: Eric A. Booth, Sr Researcher, Texas2036.org
+d Author: Eric A. Booth, Sr Researcher, Texas 2036
 d Support: eric.a.booth@gmail.com
-d Distribution-Date: 20261221
+d Distribution-Date: 20261224
 d
 f googlechart.ado
 f googlechart.sthlp

@@ -1,4 +1,4 @@
-*! test_googlechart.do  v0.1.5
+*! test_googlechart.do  v0.1.9
 *!
 *!   Gallery of every googlechart type in the default colors.  Mirrors the
 *!   sparkta2 gallery pattern: one HTML per example + a sparkta2_dashboard
@@ -19,7 +19,7 @@
 *!         timeline, regions table (searchable), histogram
 *!
 *!   SIDE-BY-SIDE WITH A GOOGLE SHEETS VERSION:
-*!     Gallery sections 1-7 use the same data as the authors' own
+*!     Gallery sections 1-7 use the same data as the author's own
 *!     step-by-step Google Sheets recipe (not shipped with the package);
 *!     the "SHEET MIRROR" comments below name the matching step.
 
@@ -75,7 +75,7 @@ googlechart poverty_rate, name(region_n) type(column)                          /
     title("Texas regions: mean poverty rate")                                  ///
     subtitle("Vertical bars (column), default palette, animate-on-scroll")       ///
     ylabel("Poverty rate (%)")                                                 ///
-    note("Source: synthetic data for googlechart v0.1.5 demonstration.")       ///
+    note("Source: synthetic data for googlechart v0.1.9 demonstration.")       ///
     width(900) height(560) noopen                                              ///
     export("`out'/01_column.html")
 
@@ -91,7 +91,7 @@ googlechart poverty_rate, name(region_n) type(bar)                             /
     directlabels                                                               ///
       download datatable downloadpos(below)                          ///
     title("Texas regions: poverty rate (horizontal)")                          ///
-    xlabel("Poverty rate (%)")                                                 ///
+    ylabel("Poverty rate (%)")                                                 ///
     width(900) height(500) noopen                                              ///
     export("`out'/02_bar.html")
 
@@ -466,8 +466,8 @@ end
 * SHEET MIRROR: Step 2, "Diverging stacked bar (Likert)".  The Sheet
 * recipe lists the same 6 items with the same percentages.  Sheets has
 * NO native diverging mode, so the Sheet renders a plain stacked bar
-* with the same colour palette; the divbar workaround here actually
-* centres the neutral level on the zero line.
+* with the same colour palette; the divbar workaround here draws the
+* neutral level just right of zero (splitcenter centers it on zero).
 *=============================================================================
 googlechart share, name(q) level(response) type(divbar)                         ///
     levelorder("Strongly disagree|Disagree|Neutral|Agree|Strongly agree")       ///
@@ -505,7 +505,7 @@ if !_rc {
         titles("Diverging stacked bar (Pew-style Likert)|Likert long-form (searchable table)|Bar (horizontal, with data labels)|Line (multi-series)|Pie (legend below, square frame)|Donut (legend below, square frame)|Column (same data as bar, vertical)|Area|Combo (bars + line)|Scatter|Bubble (with Play across years)|Geo (US states)|Timeline|Regions table (searchable)|Histogram") ///
         heights("700")                                                           ///
                                                                        ///
-        title("googlechart v0.1.5 -- demo gallery")                              ///
+        title("googlechart v0.1.9 -- demo gallery")                              ///
         subtitle("Fourteen chart types from the Google Visualization API, wrapped for Stata.  Default colors throughout.  Requires network at view time -- googlechart loads google.charts/loader.js from gstatic.com per Google ToS.") ///
         export("`out'/00_gallery.html") noopen
     local gallery_built 1

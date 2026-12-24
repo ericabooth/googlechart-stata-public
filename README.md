@@ -17,7 +17,7 @@ Open the resulting HTML in any modern browser with internet access.
 
 Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/ 
 
---
+---
 
 <img width="1082" height="633" alt="Screenshot 2026-06-29 at 1 02 27 PM" src="https://github.com/user-attachments/assets/06353fc4-0535-44e3-90a4-5a1ebf7e185d" />
 
@@ -35,9 +35,9 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 
 `column` `bar` `line` `area` `combo` `pie` `donut` `scatter` `bubble` `geo` `timeline` `table` `histogram` `divbar`
 
-- `divbar` (Pew-style diverging stacked bar) sign-flips negative-side levels and renders via Google's `isStacked` so a neutral level can centre on the zero line. Long row labels auto-wrap to ~50 chars.
+- `divbar` (Pew-style diverging stacked bar) sign-flips the negative-side levels and stacks them with Google's `isStacked`. The neutral level is drawn just right of zero; add `splitcenter` to center it on zero and to have each side darken from the center out. Long row labels auto-wrap to ~50 chars.
 - `table` ships with a sticky header, alternating row stripes, and tabular-numeric monospaced cells. Add `tablesearch` for a free-text Search box. The header is sticky whether or not you give `tableheadersticky`, which is accepted for compatibility.
-- `pie` / `donut` default to legend below + a square frame so the bounding card hugs the chart instead of leaving an empty band of right-side legend space. Override with `legendpos(top|right|left|none)`; `legendpos()` applies to pie and donut.
+- `pie` / `donut` put the legend below the chart, in the standard 980 x 644 frame; set `width()` and `height()` for a squarer one. Move the legend with `legendpos(top|right|left|none)`; `legendpos()` applies to pie and donut.
 
 ## Install
 
@@ -52,7 +52,7 @@ ssc install googlechart
 To install the development version from this repository instead:
 
 ```stata
-net install googlechart, from("https://raw.githubusercontent.com/ericabooth/googlechart-stata-public/main/") replace force
+net install googlechart, from("https://raw.githubusercontent.com/ericabooth/googlechart-stata-public/main/") replace
 help googlechart
 ```
 
@@ -74,14 +74,14 @@ The output HTML loads `https://www.gstatic.com/charts/loader.js` at view time, t
 
 Consequences:
 
-- The HTML contains your data and the package's own drawing code (about 75 KB before the data), but not the Google Charts library, so it won't render without internet access.
+- The HTML contains your data and the package's own drawing code (about 90 KB before the data), but not the Google Charts library, so it won't render without internet access.
 - Texas county choropleth / school-district maps are NOT supported by Google's GeoChart (it stops at US-state level). Use sparkta2 for sub-state US geography.
 
 ## Colors and the internal house style
 
-Colors come from `scheme()`: `default` (Google Charts' standard series colors, used when you omit the option), `blues`, `reds`, `greens`, `oranges`, `purples`, `rdbu`, `rdylgn`, and `viridis`. Geo charts default to `blues` and diverging bars to `rdbu`.
+Colors come from `scheme()`: `default` (Google Charts' standard series colors, used when you omit the option), `blues`, `reds`, `greens`, `oranges`, `purples`, `rdbu`, `rdylgn`, and `viridis`. Geo charts default to `blues`. Diverging bars always use reds and blues, and `scheme()` does not change them.
 
-The `tx2036style` option and the `tx2036` palette are an internal house style used in the authors' own workflows at Texas 2036. They are off unless you ask for them, and you do not need them. With `tx2036style`, the page requests the Montserrat font from Google Fonts; if the font cannot load, the browser uses a system font and the chart still draws. No style files are needed on your computer.
+The `tx2036style` option and the `tx2036` palette are an internal house style used in the author's own workflows at Texas 2036. They are off unless you ask for them, and you do not need them. With `tx2036style`, the page requests the Montserrat font from Google Fonts; if the font cannot load, the browser uses a system font and the chart still draws. No style files are needed on your computer.
 
 ## Quick start
 
@@ -111,7 +111,7 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ### v0.1.9
 
-- **`type(divbar)`: the default layout draws the `centerlevel()` level just right of zero, as in 0.1.7 and earlier.** The new `splitcenter` option gives the 0.1.8 layout: the center level split half on each side of zero, each side darkening from the center out, and the legend in `levelorder()`.
+- **`type(divbar)`: the default layout draws the `centerlevel()` level just right of zero, as in 0.1.7 and earlier.** In this layout the levels left of zero are listed from the center out in the legend, the data table, and the CSV, the table and the CSV give their shares as negative numbers, and Disagree is drawn in a darker red than Strongly disagree. The new `splitcenter` option gives the 0.1.8 layout: the center level split half on each side of zero, each side darkening from the center out, and the legend in `levelorder()`.
 - **Fix: `type(geo)` with `scheme(rdbu)` or `scheme(rdylgn)` was not diverging.** The map used only the first five colors of the ramp, so it ran from dark red to near white and the highest values came out white. The map now uses the whole ramp, from red through the light center to blue (or green).
 - **Fix: `type(geo)` with `reds`, `greens`, `oranges`, `purples`, or `viridis` used only the light half of the ramp.** It now uses five colors spread from the lightest to the darkest.
 
@@ -144,7 +144,7 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 ### v0.1.4
 
 - Options read the same on every Stata version (`tx2036style`).
-- The authors' house style is opt-in only. The default palette is Google Charts' standard colors (geo: blues; divbar: rdbu). An unknown `scheme()` falls back to the default with a note.
+- The author's house style is opt-in only. The default palette is Google Charts' standard colors (geo: blues; divbar: reds and blues). An unknown `scheme()` falls back to the default with a note.
 - The page is assembled with Mata instead of the shell (`type`/`cat`); a failed copy now stops with an error.
 - A leading `~` in `export()` is expanded by the package.
 - With `tx2036style`, the page falls back to a system font if Montserrat cannot load.
@@ -169,7 +169,7 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ## Companion book
 
-`googlechart` is used in Chapter 10 of:
+`googlechart` is used in Chapters 10 and 12 of:
 
 Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
 A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
