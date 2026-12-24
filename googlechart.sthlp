@@ -36,10 +36,10 @@
 
 {pstd}
 {cmd:googlechart} renders an interactive Google Charts visualization from a
-long-form Stata dataset and writes a self-contained HTML file.  The package
-is a {bf:sibling} to sparkta2 and does not replace it: sparkta2 ships D3 and
-TopoJSON inline (offline-capable), while googlechart uses the Google Charts
-loader at gstatic.com (CDN-only, requires network at view time).
+long-form Stata dataset and writes one HTML file.  The package is a
+{bf:sibling} to sparkta2 and does not replace it: with its {cmd:offline} option,
+sparkta2 writes D3 and TopoJSON into the file, while googlechart uses the Google
+Charts loader at gstatic.com (CDN-only, requires network at view time).
 
 {pstd}
 {bf:Use googlechart when:} you want native filter dropdowns / range sliders

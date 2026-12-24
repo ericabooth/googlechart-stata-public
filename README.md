@@ -2,7 +2,7 @@
 
 **Stata wrapper for the Google Charts (Visualization API) library.**
 
-Create a self-contained interactive HTML page, dashboard, or single embeddable iframe from any Stata dataset. The command supports fourteen chart types, native filter dropdowns, animations, an interactive searchable table, and a Pew-style diverging stacked bar.
+Create an interactive HTML page, dashboard, or single embeddable iframe from any Stata dataset. The page loads Google Charts when it opens, so it needs internet access. The command supports fourteen chart types, native filter dropdowns, animations, an interactive searchable table, and a Pew-style diverging stacked bar.
 
 ```stata
 * Column chart with animate-on-scroll + Export menu
@@ -21,12 +21,12 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 
 <img width="1082" height="633" alt="Screenshot 2026-06-29 at 1 02 27 PM" src="https://github.com/user-attachments/assets/06353fc4-0535-44e3-90a4-5a1ebf7e185d" />
 
-`googlechart` is a sibling of [sparkta2](https://github.com/ericabooth/Sparkta2_Example_Site) and does not replace it. Use sparkta2 when you need a fully offline HTML (briefs, embargoed reports, sub-state geography). Use googlechart for live web embeds, dashboards, polished default tooltips, and chart types sparkta2 doesn't cover (combo, bubble-with-Play, animated line, searchable table, geo).
+`googlechart` is a sibling of [sparkta2](https://github.com/ericabooth/sparkta2-stata-public) and does not replace it. Use sparkta2 with its `offline` option when the page has to open without internet access (briefs, embargoed reports), and when you need sub-state geography. Use googlechart for live web embeds, dashboards, polished default tooltips, and chart types sparkta2 doesn't cover (combo, bubble-with-Play, animated line, searchable table, geo).
 
 |                            | sparkta2                                                          | googlechart                                                       |
 |----------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------|
-| **Renderer**               | D3 v7 (bundled inline)                                            | Google Charts (Visualization API)                                 |
-| **Network at view time?**  | No (fully offline)                                                | **Yes**: Google's ToS forbids self-hosting `loader.js`           |
+| **Renderer**               | D3 v7 (in the file with the `offline` option, from a CDN without it) | Google Charts (Visualization API)                                 |
+| **Network at view time?**  | No with the `offline` option, yes without it                      | **Yes**: Google's ToS forbids self-hosting `loader.js`           |
 | **Chart types**            | bar2, line2, donut, divbar, barrace, hexbin, choropleth (county / district), bivariate, points | column, bar, line, area, combo, pie, donut, scatter, bubble, geo, timeline, **searchable table**, histogram, divbar |
 | **Geo resolution**         | Country, state, county, school district                           | Country, US-state level only                                      |
 | **Filter controls**        | Custom d3-based filters / sliders                                 | `filters()`: a dropdown or range slider per variable on every chart type, plus a built-in Search box on `type(table)` |
@@ -43,7 +43,7 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 
 Requires Stata 17 or newer.
 
-The package is self-contained: `googlechart.ado`, the helper ado files, the engine, and the helpfile install together, and it has no external Stata dependencies.
+`googlechart.ado`, the helper ado files, the engine, and the help file install together, and the package needs no other Stata package.
 
 ```stata
 ssc install googlechart

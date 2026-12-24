@@ -1,6 +1,6 @@
 v 3
 d Draw interactive Google Charts (Visualization API) figures from Stata.
-d Create a self-contained interactive HTML page, dashboard,
+d Create an interactive HTML page, dashboard,
 d or single embeddable iframe from any Stata dataset.
 d
 d Fourteen chart types: column, bar, line, area, combo, pie, donut,
@@ -10,7 +10,7 @@ d diverging stacked bar).  Filter dropdowns and range sliders
 d (filters()) on every type.  Animation on most types.  Neutral
 d default colors.
 d
-d Self-contained -- no external Stata package dependencies.  The output
+d Needs no other Stata package.  The output
 d HTML loads https://www.gstatic.com/charts/loader.js, as Google's terms
 d require, and therefore needs network access at view time.
 d
