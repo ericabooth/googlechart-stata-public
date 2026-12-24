@@ -1,35 +1,17 @@
 *! googlechart v0.1.9  2026-12-19
-*! v0.1.9: type(divbar) draws the center level just right of zero by default, as
-*!   in 0.1.7; the new splitcenter option gives the 0.1.8 layout (center split
-*!   across zero, legend in level order).  type(geo) maps use the whole ramp for
-*!   scheme(rdbu) and scheme(rdylgn), and five stops spread from light to dark
-*!   for the other sequential schemes.
-*! v0.1.8: divbar splits the center level (e.g. Neutral) half on each side
-*!   of zero, shades the strongest disagree level darkest, and lists the
-*!   legend in level order; the title is drawn once (page heading only)
-*!   instead of also inside the chart.
-*! v0.1.7: the value axis of bar, column, and area charts always includes
-*!   zero, so bar lengths are proportional to the values (the axis used to
-*!   start near the smallest value).
-*! v0.1.6: timeline startvar()/endvar() with a %tc or %tC datetime format are
-*!   written as date-times (they were read as %td days, giving wrong dates);
-*!   %tw/%tm/%tq/%th dates are written as the day their period starts.
-*! v0.1.5: numbers are written at full precision (floats at the precision they
-*!   hold, doubles exactly) and no longer depend on set dp; string data is
-*!   written without macro expansion, so "$" and "`" in values survive and a
-*!   value ending in a double quote no longer stops the command; newlines,
-*!   tabs, other control characters and "</" are escaped in the page data;
-*!   legendpos(), innerradius() and centerlevel() are checked with clear
-*!   errors.  filters() works again (it drew a blank chart): each row now
-*!   carries its filter values, the page draws its own dropdown / range
-*!   controls, and a change re-filters the rows and rebuilds the chart, for
-*!   every type().
-*! v0.1.4: options read the same on every Stata version (TX2036style); the
-*!   authors' house style is opt-in only -- default palette is now Google
-*!   Charts' standard colors (geo: blues; divbar: rdbu); unknown scheme()
-*!   names fall back to the default with a note; the page is assembled with
-*!   Mata instead of shell type/cat; a leading "~" in export() is expanded
-*!   here; the house font falls back to a system sans-serif if it can't load.
+* Versions
+*   0.1.9  2026-12-19  type(divbar) draws the center level just right of zero by
+*                      default; splitcenter splits it across zero; type(geo)
+*                      uses the full color ramp of every scheme()
+*   0.1.8  2026-11-26  divbar layout with the center level split across zero; the
+*                      title is drawn once, as the page heading
+*   0.1.7  2026-11-12  the value axis of bar, column, and area charts always
+*                      includes zero
+*   0.1.6  2026-11-09  timeline accepts date-times and weekly to half-yearly dates
+*   0.1.5  2026-11-09  numbers at full precision; filters() for every type();
+*                      text may contain $, quotes, and line breaks
+*   0.1.4  2026-11-08  default palette is Google Charts' standard colors; leading
+*                      ~ in export()
 *! Stata wrapper for the Google Charts (Visualization API) library.
 *!
 *! SIBLING to sparkta2 -- different use case, not a replacement.

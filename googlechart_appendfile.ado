@@ -1,9 +1,6 @@
 *! googlechart_appendfile v0.2.0  2026-11-08
-*! v0.2.0: copy the bytes with Mata instead of the shell (type on Windows, cat
-*!   elsewhere).  No operating-system command runs, the output is
-*!   byte-identical, and a failed copy now stops with an error instead of
-*!   silently leaving the page without its data or drawing code.
-*! v0.1.2 2026-08-16: Windows path normalization for cmd.exe type (retired).
+*! Copies the bytes with Mata, so no operating-system command runs, the output
+*! is byte-identical, and a copy that does not finish stops with an error.
 *! Close an open file handle, append another file's contents byte-for-byte,
 *! then reopen the same handle in append mode.
 *!

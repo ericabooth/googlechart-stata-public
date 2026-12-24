@@ -1,11 +1,5 @@
 *! googlechart_writehtml v0.1.3  2026-11-09
-*! v0.1.3: text options are read without macro expansion and escaped for JSON
-*!   (newlines, tabs, control characters and "</" included) and for HTML;
-*!   innerradius() and bucketsize() are written with a "." decimal point;
-*!   styles for the filters() controls the engine now draws itself.
-*! v0.1.2: ISTX2036style (was ISTX2036Style, which older Stata reads as a
-*!   different name than the caller passes -> "option istx2036Style()
-*!   required"); house colors and font only when istx2036style is on.
+*! Text options are read without macro expansion and escaped for JSON and HTML.
 *! Assemble the self-contained HTML for a googlechart chart.
 *!
 *! Page structure mirrors sparkta2's chart writehtml (Texas 2036 brand
