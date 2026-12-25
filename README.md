@@ -19,7 +19,7 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 
 ---
 
-<img width="1082" height="633" alt="Screenshot 2026-06-29 at 1 02 27 PM" src="https://github.com/user-attachments/assets/06353fc4-0535-44e3-90a4-5a1ebf7e185d" />
+<img src="images/bubble_play.png" width="900" alt="A googlechart bubble chart of child poverty and premature death by state, with a year slider and a Play button; the bubbles are colored by whether the uninsured rate is 10 percent or more">
 
 `googlechart` is a sibling of [sparkta2](https://github.com/ericabooth/sparkta2-stata-public) and does not replace it. Use sparkta2 with its `offline` option when the page has to open without internet access (briefs, embargoed reports), and when you need sub-state geography. Use googlechart for live web embeds, dashboards, polished default tooltips, and chart types sparkta2 doesn't cover (combo, bubble-with-Play, animated line, searchable table, geo).
 
@@ -105,7 +105,7 @@ googlechart poverty_rate, name(region) type(column)             ///
 
 For a runnable gallery exercising every chart type, see [test_googlechart.do](test_googlechart.do) in this repository. `net install` does not copy it, so download it from here. [test_googlechart_filters.do](test_googlechart_filters.do) writes one `filters()` page per chart type and checks what each page contains.
 
-<img width="1286" height="715" alt="Screenshot 2026-06-29 at 1 02 56 PM" src="https://github.com/user-attachments/assets/88dbb18e-5718-464e-929f-b9e4464da4ce" />
+<img src="images/diverging_bar.png" width="900" alt="A googlechart diverging bar chart of three made-up survey items: disagreement to the left of zero, agreement to the right, and the neutral answers centered on zero">
 
 ## Changelog
 
