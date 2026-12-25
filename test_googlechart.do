@@ -480,7 +480,7 @@ googlechart share, name(q) level(response) type(divbar)                         
 
 
 *=============================================================================
-* OPTIONAL gallery roll-up -- combine all 14 HTML files onto one scrollable page.
+* OPTIONAL gallery roll-up -- combine the 15 HTML files onto one scrollable page.
 *   googlechart has NO required dependencies: every chart above is written on its
 *   own, and this final convenience just stitches them together with
 *   sparkta2_dashboard, which ships with the separate sparkta2 package.  The

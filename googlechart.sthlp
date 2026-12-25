@@ -286,7 +286,7 @@ to the current working directory.{p_end}
 {phang}{cmd}    export("01_column.html"){p_end}
 
 
-{dlgtab:2. Bar (horizontal) with filter dropdowns}
+{dlgtab:2. Bar (horizontal) with filters}
 
 {phang}{cmd}googlechart poverty_rate, name(region) type(bar)                ///{p_end}
 {phang}{cmd}    over(year) filters(year urban)                              ///{p_end}
@@ -304,7 +304,7 @@ to the current working directory.{p_end}
 {phang}{cmd}    export("03_line.html"){p_end}
 
 
-{dlgtab:4. Donut chart with brand palette (legend below)}
+{dlgtab:4. Donut chart (legend below)}
 
 {phang}{cmd}googlechart enrollment, name(sector) type(donut)      ///{p_end}
 {phang}{cmd}    innerradius(0.5) directlabels animate             ///{p_end}
@@ -313,10 +313,9 @@ to the current working directory.{p_end}
 {phang}{cmd}    width(640) height(540)                            ///{p_end}
 {phang}{cmd}    export("04_donut.html"){p_end}
 
-{phang}Pie / donut default to legend below the chart and the standard 980x644
-frame, so the bounding card hugs the chart instead of leaving an empty
-band of right-side legend space.  Pass {cmd:legendpos(right)} to restore
-the older layout.{p_end}
+{phang}Pie / donut put the legend below the chart.  The default frame is
+980x644; {cmd:width(640) height(540)}, as here, makes the card fit the chart.
+Pass {cmd:legendpos(right)} to put the legend at the right.{p_end}
 
 
 {dlgtab:5. Bubble chart: 3+ variable comparison}

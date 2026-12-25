@@ -36,7 +36,7 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 `column` `bar` `line` `area` `combo` `pie` `donut` `scatter` `bubble` `geo` `timeline` `table` `histogram` `divbar`
 
 - `divbar` (Pew-style diverging stacked bar) sign-flips the negative-side levels and stacks them with Google's `isStacked`. The neutral level is drawn just right of zero; add `splitcenter` to center it on zero and to have each side darken from the center out. Long row labels auto-wrap to ~50 chars.
-- `table` ships with a sticky header, alternating row stripes, and tabular-numeric monospaced cells. Add `tablesearch` for a free-text Search box. The header is sticky whether or not you give `tableheadersticky`, which is accepted for compatibility.
+- `table` ships with a sticky header and tabular-numeric monospaced cells. Add `tablesearch` for a free-text Search box. The header is sticky whether or not you give `tableheadersticky`, which is accepted for compatibility.
 - `pie` / `donut` put the legend below the chart, in the standard 980 x 644 frame; set `width()` and `height()` for a squarer one. Move the legend with `legendpos(top|right|left|none)`; `legendpos()` applies to pie and donut.
 
 ## Install
