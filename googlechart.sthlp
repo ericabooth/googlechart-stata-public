@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.9  2026-12-19}{...}
+{* *! version 0.1.10  2026-12-25}{...}
 {vieweralsosee "[G] graph" "help graph"}{...}
 {vieweralsosee "sparkta2" "help sparkta2"}{...}
 {viewerjumpto "Syntax" "googlechart##syntax"}{...}

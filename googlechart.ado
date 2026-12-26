@@ -1,5 +1,9 @@
-*! googlechart v0.1.9  2026-12-19
+*! googlechart v0.1.10  2026-12-25
 * Versions
+*   0.1.10 2026-12-25  timeline dates are the same calendar day in every time
+*                      zone; float values are written with the fewest digits
+*                      that identify them; splitcenter hover text shows shares
+*                      without a sign; year sliders show 2020, not 2,020
 *   0.1.9  2026-12-19  type(divbar) draws the center level just right of zero by
 *                      default; splitcenter splits it across zero; type(geo)
 *                      uses the full color ramp of every scheme()
@@ -569,26 +573,28 @@ end
 * ---------------------------------------------------------------------------
 mata:
 // A number as JSON/JavaScript text, or "null" when missing.  Floats are
-// written at the precision a float holds (8 significant digits, 9 when 8
-// would not give back the same float), so 14.2 stays 14.2 rather than
-// 14.19999980926514.  Other types are written so the value reads back
+// written with the fewest digits, from 6 to 9, that give back the same
+// float, so 14.2 stays 14.2 rather than 14.19999980926514.  Other types are written so the value reads back
 // exactly.  strofreal() always uses "." whatever -set dp- says.
 string scalar _gc_jnum(real scalar x, real scalar isfloat)
 {
-    real scalar y, e
+    real scalar y, e, d
     string scalar s
 
     if (missing(x)) return("null")
     y = x
     if (isfloat) {
-        y = strtoreal(strofreal(x, "%15.7e"))
-        // Mata has no float(): keep the 8-digit value only when it is less
+        // Mata has no float(): keep a shorter value only when it is less
         // than half a float step from x, so it reads back as the same float.
         if (x != 0) {
             e = floor(log(abs(x))/log(2))
             if (2^e > abs(x))      e = e - 1
             if (2^(e+1) <= abs(x)) e = e + 1
-            if (abs(y - x) >= 2^(e - 24)) y = strtoreal(strofreal(x, "%16.8e"))
+            for (d = 5; d <= 8; d++) {
+                y = strtoreal(strofreal(x, "%" + strofreal(d + 8) + "." + strofreal(d) + "e"))
+                // below a power of two the floats are twice as close together
+                if (abs(y - x) < 2^(e - 24 - (abs(x) < 2^e*(1 + 1e-9) & abs(y) < abs(x)))) break
+            }
         }
     }
     if (y == floor(y) & abs(y) <= 9007199254740992) s = strofreal(y, "%21.0f")

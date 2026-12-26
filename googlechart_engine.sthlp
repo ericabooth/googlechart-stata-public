@@ -838,6 +838,10 @@
       // Unix timestamp (seconds or ms)?
       return new Date(n);
     }
+    // A date without a time is that calendar day in the reader's own time
+    // zone (new Date("2019-01-08") would be midnight in Greenwich).
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v));
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
     var d = new Date(String(v));
     return isNaN(d.getTime()) ? null : d;
   }
@@ -1226,7 +1230,7 @@
     // (center-half, then pos).  Negatives are sign-flipped so they stack
     // to the left of baseline.  The center level is split into two
     // half-share series, one each side of zero; their tooltips show the
-    // full share.
+    // full share.  Every tooltip gives the share without a sign.
     var negOrder = negs.slice().reverse();
     // The legend lists series in column order, which here is not the
     // level order, so the drawn series stay out of the legend and one
@@ -1240,14 +1244,18 @@
     if (centerLevel) dt.addColumn("number", String(centerLevel));
     pos.forEach(function (lv) { dt.addColumn("number", String(lv)); });
 
+    // The same number format that Google Charts gives an unformatted cell.
+    function tipnum(v) { return v.toLocaleString("en-US", { maximumFractionDigits: 3 }); }
     function share(it, lv) { var v = byItem[it][lv]; return v == null ? 0 : +v; }
     items.forEach(function (it, idx) {
       var row = [String(displayItems[idx])];
       legendLevels.forEach(function () { row.push(0); });
       var half = centerLevel ? share(it, centerLevel) / 2 : 0;
-      var ctrF = centerLevel ? String(share(it, centerLevel)) : "";
+      var ctrF = centerLevel ? tipnum(share(it, centerLevel)) : "";
       if (centerLevel) row.push({ v: -half, f: ctrF });
-      negOrder.forEach(function (lv) { row.push(-Math.abs(share(it, lv))); });
+      negOrder.forEach(function (lv) {
+        var a = Math.abs(share(it, lv)); row.push({ v: -a, f: tipnum(a) });
+      });
       if (centerLevel) row.push({ v: half, f: ctrF });
       pos.forEach(function (lv) { row.push(share(it, lv)); });
       dt.addRow(row);
@@ -1409,9 +1417,13 @@
           return inp;
         }
         var loIn = mk("lo"), hiIn = mk("hi");
+        // Years are shown without a thousands separator.
+        sel.fmt = vals.length && vals.every(function (v) {
+          return v === Math.floor(v) && v >= 1500 && v <= 2200;
+        }) ? String : fmt;
         function show() {
           readout.textContent = vals.length
-            ? fmt(vals[sel.lo]) + " – " + fmt(vals[sel.hi]) : "(no values)";
+            ? sel.fmt(vals[sel.lo]) + " – " + sel.fmt(vals[sel.hi]) : "(no values)";
         }
         function onInput(ev) {
           var lo = +loIn.value, hi = +hiIn.value;
@@ -1471,7 +1483,7 @@
               el.querySelector(".gc-range-lo").value = "0";
               el.querySelector(".gc-range-hi").value = String(sl.hi);
               var ro = el.querySelector(".gc-range-readout");
-              if (ro && sl.vals.length) ro.textContent = fmt(sl.vals[0]) + " – " + fmt(sl.vals[sl.hi]);
+              if (ro && sl.vals.length) ro.textContent = sl.fmt(sl.vals[0]) + " – " + sl.fmt(sl.vals[sl.hi]);
             }
           }
         });

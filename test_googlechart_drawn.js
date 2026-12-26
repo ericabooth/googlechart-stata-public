@@ -3,7 +3,7 @@
 // Runs the engine inside a googlechart HTML page under Node.js, with small
 // stand-ins for the browser and google.visualization, and writes what the
 // renderer would hand to chart.draw() as one line of JSON:
-//   { "title":..., "cols":[...], "rows":[...], "colors":[...], "series":{...},
+//   { "title":..., "cols":[...], "rows":[...], "colors":[...], "series":{...}, "dates":[...],
 //     "export_cols":[...], "export_rows":[...] }
 // No network: the Google Charts loader is never fetched.
 //
@@ -55,8 +55,12 @@ vm.createContext(ctx);
 scripts.forEach(s => vm.runInContext(s, ctx));
 
 const c = ctx.__GOOGLECHART_STATE__.ctx;
+const D = vm.runInContext("Date", ctx), two = n => String(n).padStart(2, "0");
+// Date cells as the reader sees them: the day in the reader's own time zone.
+const dates = c.dataTable.rows.map(r => r.filter(v => v instanceof D)
+  .map(d => d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + ":" + two(d.getMinutes())));
 const ex = c.exportTable ? c.exportTable() : c.dataTable;
 fs.writeFileSync(process.argv[3], JSON.stringify({
   title: c.opts.title, cols: c.dataTable.cols.map(x => x.label), rows: c.dataTable.rows,
-  colors: c.opts.colors, series: c.opts.series,
+  colors: c.opts.colors, series: c.opts.series, dates: dates,
   export_cols: ex.cols.map(x => x.label), export_rows: ex.rows }) + "\n");

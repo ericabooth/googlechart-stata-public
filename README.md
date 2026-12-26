@@ -109,6 +109,7 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ## Changelog
 
+- **0.1.10** (2026-12-25): `type(timeline)` draws every date on the same calendar day in every time zone. Numbers stored as `float` are written with the fewest digits that identify them, so 18.8 is written as 18.8. With `splitcenter`, hover text shows each share without a sign. A range slider for a year shows 2020 rather than 2,020.
 - **0.1.9** (2026-12-19): `type(divbar)` draws the `centerlevel()` level just right of zero by default. In this layout the legend, the data table, and the CSV list the levels left of zero from the center out, and the table and the CSV give their shares as negative numbers. The new `splitcenter` option splits the center level half on each side of zero. `type(geo)` uses the full color ramp of every `scheme()`, so map colors can differ from earlier versions.
 - **0.1.8** (2026-11-26): a layout for `type(divbar)` that splits the center level across zero, with colors that darken from the center out and a legend in `levelorder()` (now the `splitcenter` option). The title is drawn once, as the page heading, and is not part of a PNG download.
 - **0.1.7** (2026-11-12): the value axis of `bar`, `column`, and `area` charts always includes zero, so bar lengths are proportional to the values.

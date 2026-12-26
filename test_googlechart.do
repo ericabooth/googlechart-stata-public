@@ -1,4 +1,4 @@
-*! test_googlechart.do  v0.1.9
+*! test_googlechart.do  v0.1.10
 *!
 *!   Gallery of every googlechart type in the default colors.  Mirrors the
 *!   sparkta2 gallery pattern: one HTML per example + a sparkta2_dashboard
@@ -75,7 +75,7 @@ googlechart poverty_rate, name(region_n) type(column)                          /
     title("Texas regions: mean poverty rate")                                  ///
     subtitle("Vertical bars (column), default palette, animate-on-scroll")       ///
     ylabel("Poverty rate (%)")                                                 ///
-    note("Source: synthetic data for googlechart v0.1.9 demonstration.")       ///
+    note("Source: synthetic data for googlechart v0.1.10 demonstration.")       ///
     width(900) height(560) noopen                                              ///
     export("`out'/01_column.html")
 
@@ -505,7 +505,7 @@ if !_rc {
         titles("Diverging stacked bar (Pew-style Likert)|Likert long-form (searchable table)|Bar (horizontal, with data labels)|Line (multi-series)|Pie (legend below, square frame)|Donut (legend below, square frame)|Column (same data as bar, vertical)|Area|Combo (bars + line)|Scatter|Bubble (with Play across years)|Geo (US states)|Timeline|Regions table (searchable)|Histogram") ///
         heights("700")                                                           ///
                                                                        ///
-        title("googlechart v0.1.9 -- demo gallery")                              ///
+        title("googlechart v0.1.10 -- demo gallery")                              ///
         subtitle("Fourteen chart types from the Google Visualization API, wrapped for Stata.  Default colors throughout.  Requires network at view time -- googlechart loads google.charts/loader.js from gstatic.com per Google ToS.") ///
         export("`out'/00_gallery.html") noopen
     local gallery_built 1

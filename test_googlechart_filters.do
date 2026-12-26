@@ -1,4 +1,4 @@
-*! test_googlechart_filters.do  v0.1.8
+*! test_googlechart_filters.do  v0.1.10
 *!
 *!   Regression test for filters().  Writes one page per case to
 *!   `c(pwd)'/googlechart_filters_out/ and checks, in Stata, that every page
@@ -16,6 +16,10 @@
 *!     f18  divbar splitcenter layout (Neutral split across zero, legend in level order,
 *!          darkest color on the strongest level) and one title per page;
 *!          the drawn-layout checks run the page under Node.js when present
+*!
+*!     f20  timeline %td, %tm, and %tc dates are the same calendar day in every
+*!          time zone
+*!     f21  float values are written with the digits you typed (18.8)
 *!
 *!   The pages also need a browser to prove the chart redraws; open any of
 *!   them, change a filter, and the chart, row count and data table update.
@@ -222,6 +226,38 @@ googlechart share, name(q) level(response) type(divbar)    ///
     title("Texans on state policy (illustrative survey data)") ///
     noopen export("`out'/f19_divbar_default.html")
 
+* f20 -- timeline dates.
+clear
+input str8 name str10 s str10 e
+"Pilot"   "2019-01-08" "2019-03-01"
+"Rollout" "2019-07-01" "2019-12-31"
+end
+generate double d1 = daily(s, "YMD")
+generate double d2 = daily(e, "YMD")
+format d1 d2 %td
+googlechart, type(timeline) name(name) startvar(d1) endvar(d2) noopen export("`out'/f20_timeline_dates.html")
+_gcf_has, file("`out'/f20_timeline_dates.html") text(`""start":"2019-01-08""' `""end":"2019-12-31""')
+replace d1 = cofd(d1) + 9*3600000
+replace d2 = cofd(d2) + 17*3600000
+format d1 d2 %tc
+googlechart, type(timeline) name(name) startvar(d1) endvar(d2) noopen export("`out'/f20b_timeline_times.html")
+
+* f21 -- floats: the shortest number that gives back the same float.
+clear
+input str3 nm float x double z
+"a"   18.8           18.8
+"b"   14.2           .1
+"c"   .1             1234567.125
+"d"   16777217       1e-7
+"e"   -0.003         33.333333333333336
+"f"   123456.79      0
+"g"   3000000000     -5
+end
+googlechart, type(table) tooltipvars(nm x z) noopen export("`out'/f21_numbers.html")
+_gcf_has, file("`out'/f21_numbers.html") text(`""t__x":18.8,"t__z":18.8"' `""t__x":14.2,"t__z":0.1"' ///
+    `""t__x":0.1,"t__z":1234567.125"' `""t__x":16777216,"' `""t__x":-0.003,"' `""t__x":123456.79,"t__z":0"' ///
+    `""t__x":3000000000,"t__z":-5"')
+
 * The title is drawn once, as the page heading: no renderer passes it to
 * Google Charts as well.  (Text check on the written page; needs no Node.)
 foreach f in f18_divbar_book f09_bubble_time f10_bubble f01_column_tip {
@@ -267,13 +303,13 @@ else {
         _gcf_has, file("`out'/`f'.drawn.json") text(`""title":"""')
     }
     * Legend (the first series) in level order; Neutral split half each side
-    * of zero, tooltips showing the full 14; drawn series stack from zero out;
+    * of zero, tooltips showing the full 14 and no signs; drawn series stack from zero out;
     * Strongly disagree gets the darkest red; the data table keeps the shares
     * as given, in level order.
     _gcf_has, file("`out'/f18_divbar_book.drawn.json") text( ///
         `""cols":["Item","Strongly disagree","Disagree","Neutral","Agree","Strongly agree","Neutral","Disagree","Strongly disagree","Neutral","Agree","Strongly agree"]"' ///
-        `"0,0,0,0,0,{"v":-7,"f":"14"},-20,-18,{"v":7,"f":"14"},34,14]"' ///
-        `"0,0,0,0,0,{"v":-8,"f":"16"},-31,-33,{"v":8,"f":"16"},15,5]"' ///
+        `"0,0,0,0,0,{"v":-7,"f":"14"},{"v":-20,"f":"20"},{"v":-18,"f":"18"},{"v":7,"f":"14"},34,14]"' ///
+        `"0,0,0,0,0,{"v":-8,"f":"16"},{"v":-31,"f":"31"},{"v":-33,"f":"33"},{"v":8,"f":"16"},15,5]"' ///
         `""colors":["#8c0d25","#cf3535","#e2e8f0","#bbd8eb","#7eb0d2","#e2e8f0","#cf3535","#8c0d25","#e2e8f0","#bbd8eb","#7eb0d2"]"' ///
         `""0":{"enableInteractivity":false}"' `""5":{"visibleInLegend":false}"' ///
         `""export_cols":["Item","Strongly disagree","Disagree","Neutral","Agree","Strongly agree"]"' ///
@@ -282,6 +318,14 @@ else {
     _gcf_has, file("`out'/f19_divbar_default.drawn.json") text( ///
         `""cols":["Item","Disagree","Strongly disagree","Neutral","Agree","Strongly agree"]"' ///
         `"-20,-18,14,34,14]"' `"-31,-33,16,15,5]"')
+    * Timeline dates in three time zones.
+    foreach tz in America/Chicago UTC Pacific/Auckland {
+        shell TZ="`tz'" "`node'" "`c(pwd)'/test_googlechart_drawn.js" "`out'/f20_timeline_dates.html" "`out'/f20.drawn.json"
+        _gcf_has, file("`out'/f20.drawn.json") text( ///
+            `""dates":[["2019-01-08 00:00","2019-03-01 00:00"],["2019-07-01 00:00","2019-12-31 00:00"]]"')
+        shell TZ="`tz'" "`node'" "`c(pwd)'/test_googlechart_drawn.js" "`out'/f20b_timeline_times.html" "`out'/f20.drawn.json"
+        _gcf_has, file("`out'/f20.drawn.json") text(`"["2019-01-08 09:00","2019-03-01 17:00"]"')
+    }
 }
 
 display as result _n "test_googlechart_filters: all Stata-side checks passed."
