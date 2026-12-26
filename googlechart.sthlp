@@ -44,8 +44,8 @@ Charts loader at gstatic.com (CDN-only, requires network at view time).
 {pstd}
 {bf:Use googlechart when:} you want native filter dropdowns / range sliders
 ({help googlechart##filters:filters() option}), polished default tooltips,
-animations on most chart types, and types not in sparkta2: bubble, combo,
-timeline, geo (country/state-level), table.
+animations on most chart types, and types that sparkta2 does not draw itself:
+bubble, combo, timeline, country maps, and a searchable table.
 
 {pstd}
 {bf:Use sparkta2 when:} the HTML must work offline (LaTeX deck handouts,
@@ -96,7 +96,7 @@ them, and you do not need them; see
 {synopt :{cmd:over(}{it:varname}{cmd:)}}series / group / color dimension{p_end}
 {synopt :{cmd:level(}{it:varname}{cmd:)}}response level (Likert) for {cmd:divbar}{p_end}
 {synopt :{cmd:levelorder(}{it:string}{cmd:)}}pipe-separated explicit level order{p_end}
-{synopt :{cmd:centerlevel(}{it:string}{cmd:)}}centering level for {cmd:divbar} (e.g. Neutral); must be one of the {cmd:levelorder()} entries or, without {cmd:levelorder()}, a value of {cmd:level()} in the data, or {cmd:googlechart} stops with an error{p_end}
+{synopt :{cmd:centerlevel(}{it:string}{cmd:)}}centering level for {cmd:divbar} (e.g. Neutral); if omitted, the middle level when the number of levels is odd, and none when it is even; must be one of the {cmd:levelorder()} entries or, without {cmd:levelorder()}, a value of {cmd:level()} in the data, or {cmd:googlechart} stops with an error{p_end}
 {synopt :{cmd:splitcenter}}for {cmd:divbar}, split the {cmd:centerlevel()} share half on each side of zero, darken each side from the center out, and list the legend in {cmd:levelorder()}; by default the center level is drawn just right of zero{p_end}
 {synopt :{cmd:startvar(}{it:varname}{cmd:)}}timeline start: a date ({cmd:%td}, {cmd:%tw}, {cmd:%tm}, {cmd:%tq}, {cmd:%th}), a date-time ({cmd:%tc}, {cmd:%tC}), or a four-digit year{p_end}
 {synopt :{cmd:endvar(}{it:varname}{cmd:)}}timeline end, in the same forms as {cmd:startvar()}{p_end}
@@ -190,7 +190,9 @@ the plotted rows repeat a {cmd:name()}/{cmd:over()} combination.
 contain the data behind the chart as it is currently filtered, not all rows; for
 {cmd:type(table)} they contain the rows on screen after the filters and the
 Search box.  For {cmd:type(divbar)} without {cmd:splitcenter}, they list the
-levels left of zero as negative numbers.  PNG and SVG export the chart as drawn.
+levels left of zero as negative numbers.  The table on the page shows at most the
+first 500 rows; the CSV contains them all.  PNG and SVG export the chart as
+drawn.
 Series and slice colors stay tied to the unfiltered series, so a series keeps
 its color when others are filtered out (except on {cmd:type(bubble)}).  {cmd:animate} applies to the first draw.
 

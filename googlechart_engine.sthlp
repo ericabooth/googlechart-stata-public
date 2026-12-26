@@ -6,7 +6,8 @@
 
    Designed as a SIBLING (not a replacement) for sparkta2.  Trade-off
    vs sparkta2:
-     - sparkta2 ships d3 + topojson inline; works offline.
+     - with its offline option, sparkta2 writes d3 and topojson into
+       the file, so the page works offline.
      - googlechart uses Google Charts loader.js + per-package fetches
        from gstatic.com; CDN-only by Google ToS, requires network at view.
        In return: 14 chart types, polished default tooltips, filter

@@ -20,7 +20,8 @@
 *!
 *! SIBLING to sparkta2 -- different use case, not a replacement.
 *! Trade-off:
-*!   - sparkta2 ships d3 + topojson inline; HTML works offline.
+*!   - with its offline option, sparkta2 writes d3 and topojson into
+*!     the file, so the HTML works offline.
 *!   - googlechart uses Google Charts CDN (https://www.gstatic.com);
 *!     HTML requires network at view time per Google ToS.  In return:
 *!     14 native chart types, interactive filters (filters()) on every
