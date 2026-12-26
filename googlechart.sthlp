@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.12  2026-12-27}{...}
+{* *! version 0.1.13  2026-12-27}{...}
 {vieweralsosee "[G] graph" "help graph"}{...}
 {vieweralsosee "sparkta2" "help sparkta2"}{...}
 {viewerjumpto "Syntax" "googlechart##syntax"}{...}
@@ -148,7 +148,7 @@ them, and you do not need them; see
 {synopt :{cmd:height(}{it:#}{cmd:)}} default 644{p_end}
 
 {syntab :Output}
-{synopt :{cmd:export(}{it:path}{cmd:)}}output HTML path; default {bf:googlechart_{it:type}.html} in cwd; an existing file is replaced{p_end}
+{synopt :{cmd:export(}{it:path}{cmd:)}}output HTML path; default {bf:googlechart_{it:type}.html} in cwd; an existing file is replaced, but not the dataset in memory or a file that ends in {bf:.dta}, {bf:.do}, or {bf:.ado}{p_end}
 {synopt :{cmd:noopen}}accepted for compatibility; {cmd:googlechart} never opens a browser, it only prints a clickable link{p_end}
 {synoptline}
 
@@ -469,7 +469,7 @@ Mata function, {cmd:_googlechart_appendbytes()}, in the file
 ado-file private to that file, so it does not replace, and is not replaced by,
 a Mata function of the same name from another package or from your own
 session, and {cmd:mata clear} does not remove it.  The only name that matters
-is the file name: if another package shipped its own
+is the file name: if another package installed its own
 {cmd:googlechart_appendfile.ado} earlier on your {help adopath}, Stata would run
 that file instead.  {cmd:which googlechart_appendfile} shows which copy Stata
 uses.

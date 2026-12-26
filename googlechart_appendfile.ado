@@ -23,11 +23,11 @@ program define googlechart_appendfile
     file close `fh'
     mata: st_local("copyrc", strofreal(_googlechart_appendbytes(st_local("path"), st_local("outpath"))))
     if `copyrc' != 0 {
-        display as error `"googlechart: could not copy "`path'" into "`outpath'" (error `copyrc')."'
+        display as error `"googlechart: could not copy "`path'" into "`macval(outpath)'" (error `copyrc')."'
         display as error "  The chart page would be incomplete, so googlechart stopped."
         exit `copyrc'
     }
-    file open `fh' using `"`outpath'"', write text append
+    file open `fh' using `"`macval(outpath)'"', write text append
 end
 
 mata:

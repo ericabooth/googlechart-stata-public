@@ -11,6 +11,6 @@ program define googlechart_embedjs
     version 17.0
     syntax , FH(name) PATH(string) OUTPATH(string)
     file write `fh' `"<script>"' _n
-    googlechart_appendfile, fh(`fh') path("`path'") outpath(`"`outpath'"')
+    googlechart_appendfile, fh(`fh') path("`path'") outpath(`"`macval(outpath)'"')
     file write `fh' _n `"</script>"' _n
 end

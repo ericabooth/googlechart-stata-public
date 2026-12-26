@@ -68,7 +68,8 @@
     var n = +v;
     if (Math.abs(n) >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits: 0 });
     if (Math.abs(n) >= 1)    return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
-    return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    if (Math.abs(n) >= 0.1) return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    return n.toLocaleString(undefined, { maximumSignificantDigits: 3 });
   }
   function uniqueOrdered(items) {
     var seen = Object.create(null); var out = [];
@@ -505,6 +506,12 @@
       legend: { position: "bottom" },
       animation: { startup: !!meta.animate, duration: 900, easing: "out" }
     });
+    // Bars and areas show a value by their length, as in renderXYChart().
+    if (wide.series.some(function (s, i) { return seriesOpts[i].type !== "line"; })) {
+      opts.vAxis.minValue = 0;
+      opts.vAxis.maxValue = 0;
+      opts.vAxis.baseline = 0;
+    }
     var container = document.getElementById("chart");
     var chart = new google.visualization.ComboChart(container);
     return {
@@ -1171,6 +1178,16 @@
       });
       dt.addRow(row);
     });
+    // Data table / CSV: the same columns, each item as given (not wrapped).
+    var exportDt = new google.visualization.DataTable();
+    for (var ec = 0; ec < dt.getNumberOfColumns(); ec++) {
+      exportDt.addColumn(ec ? "number" : "string", dt.getColumnLabel(ec));
+    }
+    items.forEach(function (it, idx) {
+      var row = [String(it)];
+      for (var c = 1; c < dt.getNumberOfColumns(); c++) row.push(dt.getValue(idx, c));
+      exportDt.addRow(row);
+    });
 
     // Compute chartArea.left from the widest wrapped-label line so labels
     // don't truncate.  Approximate width: 6.5 px per character at 11pt.
@@ -1211,7 +1228,7 @@
         // Show absolute values on the axis (so the negative-flipped scale
         // doesn't display negative numbers to the reader).
         format: "#'%'",
-        ticks: buildDivbarTicks(items, byItem, negOrder, centerLevel, pos)
+        ticks: buildDivbarTicks(items, byItem, negOrder, centerLevel, pos, false)
       },
       vAxis: { title: "" },
       chartArea: { left: leftPad, top: 50, width: ((+meta.width || 980) - leftPad - 40), height: "75%" },
@@ -1222,6 +1239,7 @@
     var container = document.getElementById("chart");
     var chart = new google.visualization.BarChart(container);
     return { type: "chart", className: "BarChart", chart: chart, dataTable: dt, opts: opts,
+             exportTable: function () { return exportDt; },
              draw: function () { chart.draw(dt, opts); } };
   }
   // splitcenter: the center level is split, half on each side of zero;
@@ -1378,7 +1396,7 @@
         // Show absolute values on the axis (so the negative-flipped scale
         // doesn't display negative numbers to the reader).
         format: "#'%'",
-        ticks: buildDivbarTicks(items, byItem, negOrder, centerLevel, pos)
+        ticks: buildDivbarTicks(items, byItem, negOrder, centerLevel, pos, true)
       },
       vAxis: { title: "" },
       chartArea: { left: leftPad, top: 50, width: ((+meta.width || 980) - leftPad - 40), height: "75%" },
@@ -1392,7 +1410,7 @@
              exportTable: function () { return exportDt; },
              draw: function () { chart.draw(dt, opts); } };
   }
-  function buildDivbarTicks(items, byItem, negOrder, centerLevel, pos) {
+  function buildDivbarTicks(items, byItem, negOrder, centerLevel, pos, split) {
     // Compute the symmetric outer bound across items so the axis is
     // centered on the zero line.  Returns explicit ticks with formatted
     // absolute labels.
@@ -1400,8 +1418,10 @@
     items.forEach(function (it) {
       var negSum = negOrder.reduce(function (s, lv) { return s + Math.abs(+(byItem[it][lv] || 0)); }, 0);
       var posSum = pos.reduce(function (s, lv) { return s + Math.abs(+(byItem[it][lv] || 0)); }, 0);
-      var ctr   = centerLevel != null ? Math.abs(+(byItem[it][centerLevel] || 0)) / 2 : 0;
-      maxAbs = Math.max(maxAbs, negSum + ctr, posSum + ctr);
+      var ctr   = centerLevel != null ? Math.abs(+(byItem[it][centerLevel] || 0)) : 0;
+      // The center level is right of zero, or half on each side when split.
+      maxAbs = split ? Math.max(maxAbs, negSum + ctr / 2, posSum + ctr / 2)
+                     : Math.max(maxAbs, negSum, posSum + ctr);
     });
     var bound = Math.ceil(maxAbs / 10) * 10 || 10;
     return [
@@ -1731,6 +1751,8 @@
       if (v == null) return "";
       if (v instanceof Date) {
         var t = two(v.getHours()) + ":" + two(v.getMinutes()) + ":" + two(v.getSeconds());
+        var ms = v.getMilliseconds();
+        if (ms) t += "." + ("00" + ms).slice(-3);
         v = v.getFullYear() + "-" + two(v.getMonth() + 1) + "-" + two(v.getDate())
           + (t === "00:00:00" ? "" : " " + t);
       }

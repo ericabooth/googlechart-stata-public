@@ -107,6 +107,7 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ## Changelog
 
+- **0.1.13** (2026-12-27): `export()` checks that it does not name the dataset in memory or a Stata file, and the path may contain `$`. The value axis of a `type(combo)` chart with bars or areas includes zero. The data table and the CSV of a `type(divbar)` list each item on one line.
 - **0.1.12** (2026-12-27): **Download CSV** writes a header row and each value at full precision, with dates as YYYY-MM-DD. Without `levelorder()`, the levels of a `type(divbar)` keep their sides and colors when `filters()` change. `time()` takes a numeric variable.
 - **0.1.11** (2026-12-27): `name()`, `over()`, and `tooltipvars()` write a date variable as YYYY-MM-DD, and line, area, column, and bar charts then use a date axis. `type(divbar)` with an even number of levels and no `centerlevel()` draws half the levels on each side of zero. Axes and tables show the year 2020 rather than 2,020, and codes such as 007 keep their zeros. Lines run in the order of the x axis. A note says when several rows share a category, or when `levelorder()` leaves out a level.
 - **0.1.10** (2026-12-25): `type(timeline)` draws every date on the same calendar day in every time zone. Numbers stored as `float` are written with the fewest digits that identify them, so 18.8 is written as 18.8. With `splitcenter`, hover text shows each share without a sign. A range slider for a year shows 2020 rather than 2,020.

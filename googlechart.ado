@@ -1,5 +1,8 @@
-*! googlechart v0.1.12  2026-12-27
+*! googlechart v0.1.13  2026-12-27
 * Versions
+*   0.1.13 2026-12-27  export() checks that it does not name the dataset in memory;
+*                      the value axis of combo charts includes zero; the divbar
+*                      data table and CSV list each item on one line
 *   0.1.12 2026-12-27  the CSV download has a header row and full-precision values;
 *                      without levelorder(), the levels of a divbar keep their
 *                      sides and colors when filters() change
@@ -284,11 +287,11 @@ program define googlechart, rclass
             local title  "`_tprop' chart"
         }
     }
-    if "`export'" == "" local export "`c(pwd)'/googlechart_`type'.html"
+    if `"`macval(export)'"' == "" local export "`c(pwd)'/googlechart_`type'.html"
     * If export() starts with "~", expand it here so the HTML writer and the
     * copy step get the same full path; how "~" is handled otherwise differs
     * across operating systems and Stata versions.
-    _gc_expandtilde, local(export) path(`"`export'"')
+    _gc_expandtilde, local(export) path(`"`macval(export)'"')
 
     * --- Discover the engine and helpers --------------------------
     * The engine is shipped as googlechart_engine.sthlp because Stata's
@@ -305,6 +308,7 @@ program define googlechart, rclass
         exit 601
     }
     local engpath "`r(fn)'"
+    _gc_checkexport, export(`"`macval(export)'"') engine(`"`engpath'"')
 
     * --- Build the long-form row JSON ------------------------------------
     * Schema: each row is one observation with optional fields --
@@ -543,7 +547,7 @@ program define googlechart, rclass
 
     googlechart_writehtml,                                                  ///
         engpath("`engpath'") rowjson("`rowjson'") metajson("`metajson'")    ///
-        filterjson("`filterjson'") export(`"`export'"')                     ///
+        filterjson("`filterjson'") export(`"`macval(export)'"')                     ///
         type("`_engine_type'") scheme("`scheme'")                           ///
         title(`"`macval(title)'"') subtitle(`"`macval(subtitle)'"')         ///
         note(`"`macval(note)'"')                                            ///
@@ -567,10 +571,10 @@ program define googlechart, rclass
         width(`width') height(`height')
 
     display as text _n "[googlechart]  `type' written:"
-    display as text `"  {browse "`export'":`export'}"'
+    display as text `"  {browse "`macval(export)'":`macval(export)'}"'
     display as text "  Rows: `_rows_written'  Scheme: `scheme'"
 
-    return local export "`export'"
+    return local export `"`macval(export)'"'
     return local type   "`type'"
     return scalar n_rows = `_rows_written'
 
@@ -583,8 +587,8 @@ end
 program define _gc_expandtilde
     version 17.0
     syntax , LOCAL(name) [ PATH(string) ]
-    local p `"`path'"'
-    if `"`p'"' == "~" | strpos(`"`p'"', "~/") == 1 | strpos(`"`p'"', "~\") == 1 {
+    local p `"`macval(path)'"'
+    if `"`macval(p)'"' == "~" | strpos(`"`macval(p)'"', "~/") == 1 | strpos(`"`macval(p)'"', "~\") == 1 {
         if lower("`c(os)'") == "windows" local order "USERPROFILE HOMEDRIVEPATH HOME"
         else                              local order "HOME USERPROFILE HOMEDRIVEPATH"
         local home ""
@@ -598,18 +602,38 @@ program define _gc_expandtilde
             else local home : env `src'
         }
         if `"`home'"' != "" {
-            local rest = substr(`"`p'"', 2, .)
-            if `"`rest'"' != "" {
+            local rest = substr(`"`macval(p)'"', 2, .)
+            if `"`macval(rest)'"' != "" {
                 local cl = substr(`"`home'"', -1, 1)
                 if `"`cl'"' == "/" | `"`cl'"' == "\" {
                     if length(`"`home'"') > 1 local home = substr(`"`home'"', 1, length(`"`home'"') - 1)
-                    else local rest = substr(`"`rest'"', 2, .)
+                    else local rest = substr(`"`macval(rest)'"', 2, .)
                 }
             }
-            local p `"`home'`rest'"'
+            local p `"`home'`macval(rest)'"'
         }
     }
-    c_local `local' `"`p'"'
+    c_local `local' `"`macval(p)'"'
+end
+
+
+* Stop when export() names the dataset in memory, the engine file, or a Stata
+* file.  Relative paths, "..", and the case of letters do not matter.
+program define _gc_checkexport
+    version 17.0
+    syntax , EXPort(string) ENGine(string)
+    mata: st_local("bad", _gc_badexport(st_local("export"), st_local("engine")))
+    if "`bad'" == "" exit
+    if "`bad'" == "data" {
+        display as error `"googlechart: export(`macval(export)') is the dataset in memory; give the page another name"'
+        exit 602
+    }
+    if "`bad'" == "engine" {
+        display as error `"googlechart: export(`macval(export)') is a file of the googlechart package; give the page another name"'
+        exit 602
+    }
+    display as error `"googlechart: export() names a web page; `macval(export)' ends in `bad'"'
+    exit 198
 end
 
 
@@ -620,6 +644,44 @@ end
 * source holds no escape sequences.
 * ---------------------------------------------------------------------------
 mata:
+// A path in one spelling: absolute, forward slashes, no . or .., lowercase.
+string scalar _gc_normpath(string scalar p0)
+{
+    string scalar p
+    string rowvector t, s
+    real scalar i
+
+    p = subinstr(p0, char(92), "/")
+    if (substr(p, 1, 1) != "/" & substr(p, 2, 1) != ":") {
+        p = subinstr(st_global("c(pwd)"), char(92), "/") + "/" + p
+    }
+    t = tokens(p, "/")
+    s = J(1, 0, "")
+    for (i = 1; i <= cols(t); i++) {
+        if (t[i] == "/" | t[i] == ".") continue
+        if (t[i] == "..") {
+            if (cols(s)) s = cols(s) > 1 ? s[1..cols(s) - 1] : J(1, 0, "")
+            continue
+        }
+        s = s, t[i]
+    }
+    return(ustrlower(ustrnormalize(invtokens(s, "/"), "nfc")))
+}
+
+// "data", "engine", or the file type when a page may not be written to p.
+string scalar _gc_badexport(string scalar p, string scalar engine)
+{
+    string scalar e, x
+
+    e = _gc_normpath(p)
+    if (st_global("c(filename)") != "") {
+        if (e == _gc_normpath(st_global("c(filename)"))) return("data")
+    }
+    if (e == _gc_normpath(engine)) return("engine")
+    x = pathsuffix(e)
+    return(x == ".dta" | x == ".do" | x == ".ado" ? x : "")
+}
+
 // A number as JSON/JavaScript text, or "null" when missing.  Floats are
 // written with the fewest digits, from 6 to 9, that give back the same
 // float, so 14.2 stays 14.2 rather than 14.19999980926514.  Other types are written so the value reads back
