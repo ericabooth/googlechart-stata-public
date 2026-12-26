@@ -644,28 +644,27 @@ end
 * source holds no escape sequences.
 * ---------------------------------------------------------------------------
 mata:
-// A path in one spelling: absolute, forward slashes, no . or .., lowercase.
+// A path in one spelling, lowercase: the folder is the one the system opens,
+// so a link to a folder and the folder give one name.
 string scalar _gc_normpath(string scalar p0)
 {
-    string scalar p
-    string rowvector t, s
-    real scalar i
+    string scalar s, dir, base, here
 
-    p = subinstr(p0, char(92), "/")
-    if (substr(p, 1, 1) != "/" & substr(p, 2, 1) != ":") {
-        p = subinstr(st_global("c(pwd)"), char(92), "/") + "/" + p
+    s = p0
+    if (s == "~" | substr(s, 1, 2) == "~/" | substr(s, 1, 2) == "~" + char(92)) {
+        stata("local _gc_h : environment " + (st_global("c(os)") == "Windows" ? "USERPROFILE" : "HOME"), 1)
+        s = st_local("_gc_h") + substr(s, 2, .)
     }
-    t = tokens(p, "/")
-    s = J(1, 0, "")
-    for (i = 1; i <= cols(t); i++) {
-        if (t[i] == "/" | t[i] == ".") continue
-        if (t[i] == "..") {
-            if (cols(s)) s = cols(s) > 1 ? s[1..cols(s) - 1] : J(1, 0, "")
-            continue
-        }
-        s = s, t[i]
+    s = pathisabs(s) ? s : pathjoin(pwd(), s)
+    dir = base = ""
+    pathsplit(s, dir, base)
+    here = pwd()
+    if (_chdir(dir + "/") == 0) {
+        s = pathjoin(pwd(), base)
+        (void) _chdir(here)
     }
-    return(ustrlower(ustrnormalize(invtokens(s, "/"), "nfc")))
+    else s = pathresolve(pwd(), s)
+    return(ustrlower(ustrnormalize(subinstr(s, char(92), "/"), "nfc")))
 }
 
 // "data", "engine", or the file type when a page may not be written to p.
