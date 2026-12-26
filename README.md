@@ -56,11 +56,9 @@ net install googlechart, from("https://raw.githubusercontent.com/ericabooth/goog
 help googlechart
 ```
 
-The package ships `googlechart.pkg` and `stata.toc`, so Stata's installer picks up every file in one call. No manual `adopath` step is needed.
-
 ### Choosing a working folder for the output HTML
 
-All `googlechart` commands write their HTML to the path you give in `export()`. The package does not manage a "working directory" of its own; you control where the file is written. A common pattern in scripts:
+All `googlechart` commands write their HTML to the path you give in `export()`. The package does not manage a "working directory" of its own; you control where the file is written, and an existing file of that name is replaced. A common pattern in scripts:
 
 ```stata
 local out "`c(pwd)'/charts"
@@ -109,6 +107,7 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ## Changelog
 
+- **0.1.11** (2026-12-27): `name()`, `over()`, and `tooltipvars()` write a date variable as YYYY-MM-DD, and line, area, column, and bar charts then use a date axis. `type(divbar)` with an even number of levels and no `centerlevel()` draws half the levels on each side of zero. Axes and tables show the year 2020 rather than 2,020, and codes such as 007 keep their zeros. Lines run in the order of the x axis. A note says when several rows share a category, or when `levelorder()` leaves out a level.
 - **0.1.10** (2026-12-25): `type(timeline)` draws every date on the same calendar day in every time zone. Numbers stored as `float` are written with the fewest digits that identify them, so 18.8 is written as 18.8. With `splitcenter`, hover text shows each share without a sign. A range slider for a year shows 2020 rather than 2,020.
 - **0.1.9** (2026-12-19): `type(divbar)` draws the `centerlevel()` level just right of zero by default. In this layout the legend, the data table, and the CSV list the levels left of zero from the center out, and the table and the CSV give their shares as negative numbers. The new `splitcenter` option splits the center level half on each side of zero. `type(geo)` uses the full color ramp of every `scheme()`, so map colors can differ from earlier versions.
 - **0.1.8** (2026-11-26): a layout for `type(divbar)` that splits the center level across zero, with colors that darken from the center out and a legend in `levelorder()` (now the `splitcenter` option). The title is drawn once, as the page heading, and is not part of a PNG download.

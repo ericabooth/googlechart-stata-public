@@ -1,5 +1,9 @@
-*! googlechart v0.1.10  2026-12-25
+*! googlechart v0.1.11  2026-12-27
 * Versions
+*   0.1.11 2026-12-27  name() and tooltipvars() write dates as YYYY-MM-DD; divbar
+*                      without a center level puts half the levels on each side of
+*                      zero; axes and tables show the year 2020, not 2,020; codes
+*                      such as 007 keep their zeros
 *   0.1.10 2026-12-25  timeline dates are the same calendar day in every time
 *                      zone; float values are written with the fewest digits
 *                      that identify them; splitcenter hover text shows shares
@@ -235,6 +239,22 @@ program define googlechart, rclass
             display as error "googlechart: type(timeline) requires name(varname) -- the row label"
             exit 198
         }
+        * A number without a date format can only be a four-digit year.
+        foreach _w in startvar endvar {
+            capture confirm numeric variable ``_w''
+            if _rc {
+                display as error "googlechart: `_w'(``_w'') is a string variable; convert it to a Stata date first"
+                exit 109
+            }
+            local _dfmt : format ``_w''
+            if !regexm("`_dfmt'", "^%-?(d|t[cCdwmqh])") {
+                quietly count if `touse' & !missing(``_w'') & !inrange(``_w'', 1000, 9999)
+                if r(N) {
+                    display as error "googlechart: `_w'(``_w'') has no date format and is not a four-digit year; give it one, for example: format ``_w'' %td"
+                    exit 198
+                }
+            }
+        }
     }
     if "`type'" == "geo" {
         if "`name'" == "" {
@@ -244,6 +264,12 @@ program define googlechart, rclass
         display as txt "googlechart: type(geo) supports country and US-state level only."
         display as txt "  For county or school-district choropleths, use a mapping command"
         display as txt "  that reads shapefiles."
+    }
+
+    * One value variable is drawn (two, x and y, for scatter and bubble).
+    local _nuse = cond(inlist("`type'", "scatter", "bubble"), 2, cond(inlist("`type'", "table", "timeline"), 0, 1))
+    if `nvar' > `_nuse' {
+        display as text "googlechart: note: type(`type') draws `=cond(`_nuse', "only the first `=plural(`_nuse', "variable", "2 variables")'", "no variable")' of `varlist'."
     }
 
     if `"`macval(title)'"' == "" {
@@ -411,7 +437,7 @@ program define googlechart, rclass
             * Tooltipvars (extra columns shown in the data table)
             if "`tooltipvars'" != "" {
             foreach _tv of varlist `tooltipvars' {
-                mata: st_local("_s", _gc_jtip(`_i', "`_tv'"))
+                mata: st_local("_s", _gc_jtip(`_i', "`_tv'", 1))
                 file write `rfh' `","t__`_tv'":"' `"`macval(_s)'"'
             }
             }
@@ -421,7 +447,7 @@ program define googlechart, rclass
             * label), any other numeric as a number; missing as null.
             if "`filters'" != "" {
             foreach _fv of local filters {
-                mata: st_local("_s", _gc_jtip(`_i', "`_fv'"))
+                mata: st_local("_s", _gc_jtip(`_i', "`_fv'", 0))
                 file write `rfh' `","f__`_fv'":"' `"`macval(_s)'"'
             }
             }
@@ -469,19 +495,37 @@ program define googlechart, rclass
     }
     }
 
-    * filters() narrows the rows; the chart then places one value per
-    * category (and per over() series).  When several rows share a cell the
-    * last one is drawn, so say so when that will happen before filtering.
-    if "`filters'" != "" & "`name'" != "" & inlist("`type'","column","bar","line","area","combo") {
-        mata: st_local("_gcdup", strofreal(_gc_hasdup("`name' `over'", "`touse'")))
-        if `_gcdup' {
-            display as text "googlechart: note: some `name'" cond("`over'" != "", " x `over'", "") ///
+    * The chart places one value per category (and per over() series or divbar
+    * level).  When several rows share a cell the last one is drawn, so say so.
+    if inlist("`type'","column","bar","line","area","combo","divbar") {
+        local _cell2 "`over'"
+        if "`type'" == "divbar" local _cell2 "`level'"
+        else quietly replace `touse' = 0 if missing(`_v1')
+        mata: st_local("_gcdup", strofreal(_gc_hasdup("`name' `_cell2'", "`touse'")))
+        if `_gcdup' & "`name'" == "" {
+            display as text "googlechart: note: name() is not given, so the rows share one category" ///
+                " and the chart shows the last row" cond("`over'" != "", " in each `over' series", "") "."
+        }
+        else if `_gcdup' & "`filters'" == "" {
+            display as text "googlechart: note: some `name'" cond("`_cell2'" != "", " x `_cell2'", "") ///
+                " cells have more than one row; the chart shows the last row in each cell."
+        }
+        else if `_gcdup' {
+            display as text "googlechart: note: some `name'" cond("`_cell2'" != "", " x `_cell2'", "") ///
                 " cells have more than one row; until filters() narrow them to one row," ///
                 " the chart shows the last row in each cell."
         }
     }
     file write `rfh' "]"
     file close `rfh'
+
+    * A level that levelorder() leaves out is not drawn: say which.
+    if "`type'" == "divbar" & `"`macval(levelorder)'"' != "" {
+        mata: st_local("_lost", _gc_lostlevels("`level'", "`touse'", st_local("levelorder")))
+        if `"`macval(_lost)'"' != "" {
+            display as text `"googlechart: note: not in levelorder(), so not drawn: `macval(_lost)'"'
+        }
+    }
 
     * --- Build placeholder meta JSON (engine still needs the meta block) -
     tempfile metajson
@@ -642,8 +686,39 @@ string scalar _gc_jstr(string scalar s)
     return(s)
 }
 
+// 1 when v has a date format that _gc_jdate() turns into a calendar date.
+real scalar _gc_isdate(string scalar v)
+{
+    string scalar f
+
+    f = subinstr(st_varformat(v), "-", "")
+    return(substr(f, 1, 2) == "%d" | (substr(f, 1, 2) == "%t" & strpos("cCdwmqh", substr(f, 3, 1)) > 0))
+}
+
+// The values of level variable v that the pipe-separated list does not name.
+string scalar _gc_lostlevels(string scalar v, string scalar tu, string scalar list)
+{
+    real colvector obs
+    string colvector t
+    real scalar i
+    string scalar out
+
+    obs = selectindex(st_data(., tu))
+    t = J(rows(obs), 1, "")
+    for (i = 1; i <= rows(obs); i++) t[i] = _gc_jtext(obs[i], v)
+    t = uniqrows(t)
+    out = ""
+    for (i = 1; i <= rows(t); i++) {
+        if (strpos("|" + _gc_jstr(list) + "|", "|" + t[i] + "|") == 0 | t[i] == "") {
+            out = out + (out == "" ? "" : ", ") + (t[i] == "" ? "(missing)" : t[i])
+        }
+    }
+    return(out)
+}
+
 // The text of observation i of variable v, JSON-escaped: the string itself,
-// the value label of a labeled numeric, or the number; "" when missing.
+// the value label of a labeled numeric, a date as YYYY-MM-DD, or the number;
+// "" when missing.
 string scalar _gc_jtext(real scalar i, string scalar v)
 {
     real scalar x
@@ -659,19 +734,21 @@ string scalar _gc_jtext(real scalar i, string scalar v)
             if (t != "") return(_gc_jstr(t))
         }
     }
+    if (_gc_isdate(v)) return(_gc_jdate(i, v))
     return(_gc_jnum(x, st_vartype(v) == "float"))
 }
 
 // A tooltip/table cell as a complete JSON token: a quoted string for string
-// and value-labeled variables, a number otherwise, null when missing.
-string scalar _gc_jtip(real scalar i, string scalar v)
+// and value-labeled variables (and for dates when dates = 1), a number
+// otherwise, null when missing.
+string scalar _gc_jtip(real scalar i, string scalar v, real scalar dates)
 {
     string scalar q
 
     q = char(34)
     if (st_isstrvar(v)) return(q + _gc_jstr(st_sdata(i, v)) + q)
     if (missing(st_data(i, v))) return("null")
-    if (st_varvaluelabel(v) != "") return(q + _gc_jtext(i, v) + q)
+    if (st_varvaluelabel(v) != "" | (dates & _gc_isdate(v))) return(q + _gc_jtext(i, v) + q)
     return(_gc_jnum(st_data(i, v), st_vartype(v) == "float"))
 }
 

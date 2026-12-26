@@ -71,12 +71,22 @@
     return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
   }
   function uniqueOrdered(items) {
-    var seen = {}; var out = [];
+    var seen = Object.create(null); var out = [];
     for (var i = 0; i < items.length; i++) {
       var k = String(items[i]);
       if (!seen[k]) { seen[k] = 1; out.push(items[i]); }
     }
     return out;
+  }
+  // Calendar years are shown as 2018, not 2,018.
+  function yearLike(vals) {
+    vals = vals.filter(function (v) { return v != null && v !== ""; });
+    return vals.length > 0 && vals.every(function (v) {
+      return +v === Math.floor(+v) && +v >= 1500 && +v <= 2200;
+    });
+  }
+  function formatYears(dt, col) {
+    new google.visualization.NumberFormat({ pattern: "####" }).format(dt, col);
   }
   function paletteFor(meta) {
     var name = (meta.scheme || (meta.tx2036style ? "tx2036" : "blues")).toLowerCase();
@@ -215,6 +225,14 @@
     var filterDefs = cfg.filters || [];
     var tipvars = cfg.tooltipvars || [];
 
+    // A missing name(), over(), or level() value is a blank label.
+    var kind = (meta.type || "column").toLowerCase();
+    if (kind !== "table") data.forEach(function (r) {
+      if (r.name == null) r.name = "";
+      if (meta.over && kind !== "bubble" && r.g == null) r.g = "";
+      if (meta.level && r.lev == null) r.lev = "";
+    });
+
     // `state' holds everything a filter change needs: the raw rows, the
     // filter definitions + current selections, and the live chart context.
     // Exposed read-only-by-convention as window.__GOOGLECHART_STATE__ so
@@ -328,15 +346,27 @@
     else      header.push(meta.xvar || meta.valuelabel || "value");
 
     var dt = new google.visualization.DataTable();
-    // Column 0 type: detect if all xs are numbers (number axis) else string.
-    var allNumeric = wide.xs.every(function (x) { return x !== "" && isFinite(+x); });
-    dt.addColumn(allNumeric ? "number" : "string", header[0]);
+    // Column 0 type: a number axis if all xs are numbers, a date axis if all
+    // are dates, else categories.  Codes such as 01 and 007 are categories.
+    var allNumeric = wide.xs.every(function (x) {
+      return x !== "" && isFinite(+x) && !/^-?0\d/.test(String(x));
+    });
+    var allDates = wide.xs.every(function (x) { return /^\d{4}-\d{2}-\d{2}(T|$)/.test(String(x)); });
+    var xval = allDates ? toDate : Number;
+    // Lines are drawn through the rows in order, so put them in x order.
+    if ((allNumeric || allDates) && (className === "LineChart" || className === "AreaChart")) {
+      wide.rows.sort(function (a, b) { return xval(a[0]) - xval(b[0]); });
+    }
+    dt.addColumn(allNumeric ? "number" : allDates
+      ? (String(wide.xs[0]).length > 10 ? "datetime" : "date") : "string", header[0]);
     for (var i = 1; i < header.length; i++) dt.addColumn("number", header[i]);
     wide.rows.forEach(function (row) {
       var clean = row.slice();
-      if (allNumeric) clean[0] = +clean[0];
+      if (allNumeric || allDates) clean[0] = xval(clean[0]);
       dt.addRow(clean);
     });
+    var years = allNumeric && yearLike(wide.xs);
+    if (years) formatYears(dt, 0);
 
     // Direct-labels: for ColumnChart / BarChart, wrap in a DataView that
     // appends a stringify'd annotation column after each numeric series.
@@ -413,6 +443,11 @@
       valueAxis.maxValue = 0;
       valueAxis.baseline = 0;
     }
+    if (years) {
+      var yearAxis = (className === "BarChart") ? opts.vAxis : opts.hAxis;
+      yearAxis.format = "####";
+      if (wide.xs.length <= 15) yearAxis.ticks = wide.xs.map(Number).sort(function (a, b) { return a - b; });
+    }
 
     var container = document.getElementById("chart");
     var chart = new google.visualization[className](container);
@@ -443,8 +478,11 @@
     var comboColors = meta.over
       ? stableColors(meta, uniqueOrdered((allData || data).map(function (r) { return r.g; })), wide.series)
       : {};
+    // combotypes() follows the unfiltered series order, as the colors do.
+    var allSeries = meta.over
+      ? uniqueOrdered((allData || data).map(function (r) { return String(r.g); })) : [];
     wide.series.forEach(function (s, i) {
-      var t = perSeries[i] || defaultType;
+      var t = perSeries[meta.over ? allSeries.indexOf(String(s)) : i] || defaultType;
       // For line-type combo series, default to thicker stroke + visible
       // point markers so the line stands apart from the bars and isn't
       // lost against the chart background.
@@ -867,6 +905,10 @@
       }));
     });
 
+    cols.forEach(function (c, i) {
+      if (c.type === "number" && yearLike((allData || data).map(function (r) { return r[c.key]; }))) formatYears(dt, i);
+    });
+
     // Wrap the chart container so we can attach a search overlay + a
     // bordered card around the rendered table.  A filters() change calls
     // this renderer again with the filtered rows; the Search text is kept
@@ -997,12 +1039,13 @@
       // Tooltip-prefixed columns get a cleaner label
       var label = k;
       if (k.indexOf("t__") === 0) label = k.slice(3);
-      // Sniff type from the first non-null observation
+      // Numeric variables arrive as numbers; text stays text, so a code such
+      // as 007 keeps its zeros.
       var isNum = true;
       for (var i = 0; i < data.length; i++) {
         var v = data[i][k];
         if (v == null || v === "") continue;
-        if (!isFinite(+v) || /^[\-+]?\d+(\.\d+)?$/.test(String(v)) === false && typeof v !== "number") {
+        if (typeof v !== "number") {
           isNum = false; break;
         }
       }
@@ -1060,7 +1103,7 @@
     var levels = (meta.levelorder || "").split("|").filter(Boolean);
     if (!levels.length) {
       // Fall back to first-seen order from the data
-      var seen = {}; levels = [];
+      var seen = Object.create(null); levels = [];
       data.forEach(function (r) {
         var lv = r.lev; if (!seen[lv]) { seen[lv] = 1; levels.push(lv); }
       });
@@ -1068,9 +1111,10 @@
     var centerLevel = meta.centerlevel || (levels.length % 2 === 1 ? levels[Math.floor(levels.length/2)] : null);
     // Partition levels into negative (left of center) and positive (right).
     var negs = [], pos = [], hitCenter = false;
-    levels.forEach(function (lv) {
+    levels.forEach(function (lv, k) {
       if (lv === centerLevel) { hitCenter = true; return; }
-      if (!hitCenter) negs.push(lv); else pos.push(lv);
+      // No center level: the first half goes left of zero, the rest right.
+      if (centerLevel ? !hitCenter : k < levels.length / 2) negs.push(lv); else pos.push(lv);
     });
 
     // Reshape to wide: item x level -> share
@@ -1184,7 +1228,7 @@
     var levels = (meta.levelorder || "").split("|").filter(Boolean);
     if (!levels.length) {
       // Fall back to first-seen order from the data
-      var seen = {}; levels = [];
+      var seen = Object.create(null); levels = [];
       data.forEach(function (r) {
         var lv = r.lev; if (!seen[lv]) { seen[lv] = 1; levels.push(lv); }
       });
@@ -1192,9 +1236,10 @@
     var centerLevel = meta.centerlevel || (levels.length % 2 === 1 ? levels[Math.floor(levels.length/2)] : null);
     // Partition levels into negative (left of center) and positive (right).
     var negs = [], pos = [], hitCenter = false;
-    levels.forEach(function (lv) {
+    levels.forEach(function (lv, k) {
       if (lv === centerLevel) { hitCenter = true; return; }
-      if (!hitCenter) negs.push(lv); else pos.push(lv);
+      // No center level: the first half goes left of zero, the rest right.
+      if (centerLevel ? !hitCenter : k < levels.length / 2) negs.push(lv); else pos.push(lv);
     });
 
     // Reshape to wide: item x level -> share

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.10  2026-12-25}{...}
+{* *! version 0.1.11  2026-12-27}{...}
 {vieweralsosee "[G] graph" "help graph"}{...}
 {vieweralsosee "sparkta2" "help sparkta2"}{...}
 {viewerjumpto "Syntax" "googlechart##syntax"}{...}
@@ -39,7 +39,12 @@
 long-form Stata dataset and writes one HTML file.  The package is a
 {bf:sibling} to sparkta2 and does not replace it: with its {cmd:offline} option,
 sparkta2 writes D3 and TopoJSON into the file, while googlechart uses the Google
-Charts loader at gstatic.com (CDN-only, requires network at view time).
+Charts loader at gstatic.com (CDN-only, requires network at view time).  sparkta2
+is on GitHub, not SSC: https://github.com/ericabooth/sparkta2-stata-public.
+
+{pstd}
+Each type draws one numeric variable ({cmd:scatter} and {cmd:bubble} draw two, x
+and y).  To draw several series, put them in long form and use {cmd:over()}.
 
 {pstd}
 {bf:Use googlechart when:} you want native filter dropdowns / range sliders
@@ -92,16 +97,16 @@ them, and you do not need them; see
 
 {synoptset 30 tabbed}{...}
 {syntab :Data shape}
-{synopt :{cmd:name(}{it:varname}{cmd:)}}category / item / region label{p_end}
+{synopt :{cmd:name(}{it:varname}{cmd:)}}category / item / region label; see {help googlechart##technical:Technical notes} for dates{p_end}
 {synopt :{cmd:over(}{it:varname}{cmd:)}}series / group / color dimension{p_end}
 {synopt :{cmd:level(}{it:varname}{cmd:)}}response level (Likert) for {cmd:divbar}{p_end}
-{synopt :{cmd:levelorder(}{it:string}{cmd:)}}pipe-separated explicit level order{p_end}
-{synopt :{cmd:centerlevel(}{it:string}{cmd:)}}centering level for {cmd:divbar} (e.g. Neutral); if omitted, the middle level when the number of levels is odd, and none when it is even; must be one of the {cmd:levelorder()} entries or, without {cmd:levelorder()}, a value of {cmd:level()} in the data, or {cmd:googlechart} stops with an error{p_end}
+{synopt :{cmd:levelorder(}{it:string}{cmd:)}}pipe-separated explicit level order, without spaces around the pipes; default order of first appearance; a level left out is not drawn, and a note names it{p_end}
+{synopt :{cmd:centerlevel(}{it:string}{cmd:)}}centering level for {cmd:divbar} (e.g. Neutral); if omitted, the middle level when the number of levels is odd, and none when it is even (half the levels are then drawn on each side of zero); must be one of the {cmd:levelorder()} entries or, without {cmd:levelorder()}, a value of {cmd:level()} in the data, or {cmd:googlechart} stops with an error{p_end}
 {synopt :{cmd:splitcenter}}for {cmd:divbar}, split the {cmd:centerlevel()} share half on each side of zero, darken each side from the center out, and list the legend in {cmd:levelorder()}; by default the center level is drawn just right of zero{p_end}
 {synopt :{cmd:startvar(}{it:varname}{cmd:)}}timeline start: a date ({cmd:%td}, {cmd:%tw}, {cmd:%tm}, {cmd:%tq}, {cmd:%th}), a date-time ({cmd:%tc}, {cmd:%tC}), or a four-digit year{p_end}
 {synopt :{cmd:endvar(}{it:varname}{cmd:)}}timeline end, in the same forms as {cmd:startvar()}{p_end}
 {synopt :{cmd:sizevar(}{it:varname}{cmd:)}}bubble size{p_end}
-{synopt :{cmd:tooltipvars(}{it:varlist}{cmd:)}}variables shown as columns in {cmd:type(table)}; the other types ignore it{p_end}
+{synopt :{cmd:tooltipvars(}{it:varlist}{cmd:)}}variables shown as columns in {cmd:type(table)}; the other types do not show them, but the page still contains their values{p_end}
 
 {syntab :Per-type appearance}
 {synopt :{cmd:horizontal}}swap column to bar (or accept the bar default){p_end}
@@ -117,8 +122,8 @@ them, and you do not need them; see
 {synopt :{cmd:time(}{it:varname}{cmd:)}}for {cmd:type(bubble)}: time dimension that drives a Play button + range slider (requires a {it:panel}: one row per entity per value of {it:varname}){p_end}
 {synopt :{cmd:georegion(}{it:string}{cmd:)}}geo region: {bf:world} | {bf:US} | {bf:150} | etc.{p_end}
 {synopt :{cmd:georesolution(}{it:string}{cmd:)}}{bf:countries} | {bf:provinces} | {bf:us-states} (alias for {bf:provinces}){p_end}
-{synopt :{cmd:combotypes(}{it:string}{cmd:)}}pipe-separated per-series chart type for {cmd:combo}{p_end}
-{synopt :{cmd:combodflt(}{it:string}{cmd:)}}default chart type per series for {cmd:combo}{p_end}
+{synopt :{cmd:combotypes(}{it:string}{cmd:)}}pipe-separated chart type per series for {cmd:combo}, in the order the series first appear: {bf:bars} | {bf:line} | {bf:area}{p_end}
+{synopt :{cmd:combodflt(}{it:string}{cmd:)}}chart type for the series that {cmd:combotypes()} does not list (default {bf:bars}){p_end}
 
 {syntab :Brand + interactivity}
 {synopt :{cmd:tx2036style}}{it:internal}: the author's house style (Montserrat font, house colors); off by default{p_end}
@@ -142,7 +147,7 @@ them, and you do not need them; see
 {synopt :{cmd:height(}{it:#}{cmd:)}} default 644{p_end}
 
 {syntab :Output}
-{synopt :{cmd:export(}{it:path}{cmd:)}}output HTML path; default {bf:googlechart_{it:type}.html} in cwd{p_end}
+{synopt :{cmd:export(}{it:path}{cmd:)}}output HTML path; default {bf:googlechart_{it:type}.html} in cwd; an existing file is replaced{p_end}
 {synopt :{cmd:noopen}}accepted for compatibility; {cmd:googlechart} never opens a browser, it only prints a clickable link{p_end}
 {synoptline}
 
@@ -182,7 +187,10 @@ share a category, the chart shows the last of them, so choose filters that
 narrow each category to one row.  For example, for data with one row per
 region, sector and year, use {cmd:name(region) over(sector) filters(year)}
 and set the year range to a single year.  {cmd:googlechart} prints a note when
-the plotted rows repeat a {cmd:name()}/{cmd:over()} combination.
+the plotted rows repeat a {cmd:name()}/{cmd:over()} combination, with or without
+{cmd:filters()}; a {cmd:divbar} does the same for {cmd:name()}/{cmd:level()}.  Pie and
+donut charts draw a slice for every row, and combine slices under 0.5% of the
+total into a slice named Other.
 
 {pstd}
 {bf:What else follows the filters.}  The row count under the sidebar reads
@@ -457,6 +465,19 @@ labels and variable labels are written as they are: {bf:$} and {bf:`} in the dat
 not treated as macros, and quotes, line breaks, tabs and {bf:</} are escaped
 so the page still draws.  In {cmd:title()}, {bf:<} and {bf:>} are shown as
 text; {cmd:subtitle()} and {cmd:note()} may contain HTML markup.
+
+{pstd}
+{bf:Dates.}  In {cmd:name()}, {cmd:over()}, and {cmd:tooltipvars()}, a date is written
+as YYYY-MM-DD; a weekly to half-yearly date is written as the first day of its
+period.  A line, area, column, or bar chart then has a date axis.  In
+{cmd:time()} and {cmd:filters()}, a date is its underlying number, so use a year, or
+a string copy in {cmd:filters()}.  Whole numbers from 1500 to 2200 on
+the axis of {cmd:name()} and in {cmd:type(table)} are shown as years, without a
+thousands separator.
+
+{pstd}
+{bf:Table cells.}  {cmd:type(table)} reads markup in string values as HTML, so a
+value such as {bf:<NA>} is not visible in the page.
 
 {pstd}
 {bf:Paths.}  Give {cmd:export()} a full path.  {cmd:googlechart} expands a
