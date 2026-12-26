@@ -10,7 +10,7 @@
        the file, so the page works offline.
      - googlechart uses Google Charts loader.js + per-package fetches
        from gstatic.com; CDN-only by Google ToS, requires network at view.
-       In return: 14 chart types, polished default tooltips, filter
+       In return: 14 chart types, default tooltips, filter
        controls on every type.
 
    The engine reads `window.__GOOGLECHART__` (emitted by
@@ -23,7 +23,7 @@
    Cross-cutting features (apply to every type that supports them):
      - tx2036style:    Montserrat + brand palette baked into chart options
      - download menu:  PNG (getImageURI), SVG (serialize), CSV
-                       (dataTableToCsv), View data table toggle
+                       (tableToCsv), View data table toggle
      - datatable:      collapsible HTML table beneath the chart
      - animate:        IntersectionObserver gates chart.draw() until the
                        container scrolls into view (deferred-draw pattern,
@@ -314,7 +314,7 @@
       case "timeline":   return renderTimeline(meta, data);
       case "table":      return renderTable(meta, data, allData);
       case "histogram":  return renderHistogram(meta, data);
-      case "divbar":     return renderDivbar(meta, data);
+      case "divbar":     return renderDivbar(meta, data, allData);
       default:
         renderError("type(" + type + ") not recognised by googlechart_engine.js");
         return null;
@@ -473,7 +473,7 @@
 
     // combo_types pipe-list maps to series:{0:{type},1:{type},...}
     var defaultType = (meta.combo_default || "bars").toLowerCase();
-    var perSeries = (meta.combo_types || "").split("|").filter(Boolean);
+    var perSeries = (meta.combo_types || "").split("|").map(function (t) { return t.trim(); }).filter(Boolean);
     var seriesOpts = {};
     var comboColors = meta.over
       ? stableColors(meta, uniqueOrdered((allData || data).map(function (r) { return r.g; })), wide.series)
@@ -1098,23 +1098,25 @@
   //   "Neutral") is drawn just right of the midline, between the
   //   disagreeing and agreeing levels.
   // ============================================================
-  function renderDivbar(meta, data) {
-    if (meta.splitcenter) return renderDivbarSplit(meta, data);
+  function renderDivbar(meta, data, allData) {
+    if (meta.splitcenter) return renderDivbarSplit(meta, data, allData);
     var levels = (meta.levelorder || "").split("|").filter(Boolean);
     if (!levels.length) {
-      // Fall back to first-seen order from the data
+      // Fall back to first-seen order from the unfiltered data, so a filter
+      // does not move a level to the other side of zero
       var seen = Object.create(null); levels = [];
-      data.forEach(function (r) {
+      (allData || data).forEach(function (r) {
         var lv = r.lev; if (!seen[lv]) { seen[lv] = 1; levels.push(lv); }
       });
     }
     var centerLevel = meta.centerlevel || (levels.length % 2 === 1 ? levels[Math.floor(levels.length/2)] : null);
+    var hasCenter = centerLevel != null;   // the center can be the blank level ""
     // Partition levels into negative (left of center) and positive (right).
     var negs = [], pos = [], hitCenter = false;
     levels.forEach(function (lv, k) {
       if (lv === centerLevel) { hitCenter = true; return; }
       // No center level: the first half goes left of zero, the rest right.
-      if (centerLevel ? !hitCenter : k < levels.length / 2) negs.push(lv); else pos.push(lv);
+      if (hasCenter ? !hitCenter : k < levels.length / 2) negs.push(lv); else pos.push(lv);
     });
 
     // Reshape to wide: item x level -> share
@@ -1151,7 +1153,7 @@
     var dt = new google.visualization.DataTable();
     dt.addColumn("string", meta.namelabel || "Item");
     negOrder.forEach(function (lv) { dt.addColumn("number", String(lv)); });
-    if (centerLevel) {
+    if (hasCenter) {
       dt.addColumn("number", String(centerLevel));
     }
     pos.forEach(function (lv) { dt.addColumn("number", String(lv)); });
@@ -1161,7 +1163,7 @@
       negOrder.forEach(function (lv) {
         var v = byItem[it][lv]; row.push(v == null ? 0 : -Math.abs(+v));
       });
-      if (centerLevel) {
+      if (hasCenter) {
         var v = byItem[it][centerLevel]; row.push(v == null ? 0 : +v);
       }
       pos.forEach(function (lv) {
@@ -1194,7 +1196,7 @@
     }
     var colors = []
       .concat(divColors(negOrder.length, true))
-      .concat(centerLevel ? ["#e2e8f0"] : [])
+      .concat(hasCenter ? ["#e2e8f0"] : [])
       .concat(divColors(pos.length, false));
 
     var opts = deepMerge(brandOptions(meta), {
@@ -1224,22 +1226,24 @@
   }
   // splitcenter: the center level is split, half on each side of zero;
   // each side darkens from the center out; the legend follows levelorder().
-  function renderDivbarSplit(meta, data) {
+  function renderDivbarSplit(meta, data, allData) {
     var levels = (meta.levelorder || "").split("|").filter(Boolean);
     if (!levels.length) {
-      // Fall back to first-seen order from the data
+      // Fall back to first-seen order from the unfiltered data, so a filter
+      // does not move a level to the other side of zero
       var seen = Object.create(null); levels = [];
-      data.forEach(function (r) {
+      (allData || data).forEach(function (r) {
         var lv = r.lev; if (!seen[lv]) { seen[lv] = 1; levels.push(lv); }
       });
     }
     var centerLevel = meta.centerlevel || (levels.length % 2 === 1 ? levels[Math.floor(levels.length/2)] : null);
+    var hasCenter = centerLevel != null;   // the center can be the blank level ""
     // Partition levels into negative (left of center) and positive (right).
     var negs = [], pos = [], hitCenter = false;
     levels.forEach(function (lv, k) {
       if (lv === centerLevel) { hitCenter = true; return; }
       // No center level: the first half goes left of zero, the rest right.
-      if (centerLevel ? !hitCenter : k < levels.length / 2) negs.push(lv); else pos.push(lv);
+      if (hasCenter ? !hitCenter : k < levels.length / 2) negs.push(lv); else pos.push(lv);
     });
 
     // Reshape to wide: item x level -> share
@@ -1281,13 +1285,13 @@
     // The legend lists series in column order, which here is not the
     // level order, so the drawn series stay out of the legend and one
     // zero-valued series per level, in level order, carries the legend.
-    var legendLevels = negs.concat(centerLevel ? [centerLevel] : []).concat(pos);
+    var legendLevels = negs.concat(hasCenter ? [centerLevel] : []).concat(pos);
     var dt = new google.visualization.DataTable();
     dt.addColumn("string", meta.namelabel || "Item");
     legendLevels.forEach(function (lv) { dt.addColumn("number", String(lv)); });
-    if (centerLevel) dt.addColumn("number", String(centerLevel));
+    if (hasCenter) dt.addColumn("number", String(centerLevel));
     negOrder.forEach(function (lv) { dt.addColumn("number", String(lv)); });
-    if (centerLevel) dt.addColumn("number", String(centerLevel));
+    if (hasCenter) dt.addColumn("number", String(centerLevel));
     pos.forEach(function (lv) { dt.addColumn("number", String(lv)); });
 
     // The same number format that Google Charts gives an unformatted cell.
@@ -1296,13 +1300,13 @@
     items.forEach(function (it, idx) {
       var row = [String(displayItems[idx])];
       legendLevels.forEach(function () { row.push(0); });
-      var half = centerLevel ? share(it, centerLevel) / 2 : 0;
-      var ctrF = centerLevel ? tipnum(share(it, centerLevel)) : "";
-      if (centerLevel) row.push({ v: -half, f: ctrF });
+      var half = hasCenter ? share(it, centerLevel) / 2 : 0;
+      var ctrF = hasCenter ? tipnum(share(it, centerLevel)) : "";
+      if (hasCenter) row.push({ v: -half, f: ctrF });
       negOrder.forEach(function (lv) {
         var a = Math.abs(share(it, lv)); row.push({ v: -a, f: tipnum(a) });
       });
-      if (centerLevel) row.push({ v: half, f: ctrF });
+      if (hasCenter) row.push({ v: half, f: ctrF });
       pos.forEach(function (lv) { row.push(share(it, lv)); });
       dt.addRow(row);
     });
@@ -1346,12 +1350,12 @@
     var posColors = divColors(pos.length, false);       // center-out
     var ctrColor = "#e2e8f0";
     var drawColors = []
-      .concat(centerLevel ? [ctrColor] : [])
+      .concat(hasCenter ? [ctrColor] : [])
       .concat(negColors)
-      .concat(centerLevel ? [ctrColor] : [])
+      .concat(hasCenter ? [ctrColor] : [])
       .concat(posColors);
     var colors = negColors.slice().reverse()
-      .concat(centerLevel ? [ctrColor] : [])
+      .concat(hasCenter ? [ctrColor] : [])
       .concat(posColors)
       .concat(drawColors);
     var series = {};
@@ -1396,7 +1400,7 @@
     items.forEach(function (it) {
       var negSum = negOrder.reduce(function (s, lv) { return s + Math.abs(+(byItem[it][lv] || 0)); }, 0);
       var posSum = pos.reduce(function (s, lv) { return s + Math.abs(+(byItem[it][lv] || 0)); }, 0);
-      var ctr   = centerLevel ? Math.abs(+(byItem[it][centerLevel] || 0)) / 2 : 0;
+      var ctr   = centerLevel != null ? Math.abs(+(byItem[it][centerLevel] || 0)) / 2 : 0;
       maxAbs = Math.max(maxAbs, negSum + ctr, posSum + ctr);
     });
     var bound = Math.ceil(maxAbs / 10) * 10 || 10;
@@ -1719,9 +1723,32 @@
   function currentTable(ctx) {
     return ctx.exportTable ? ctx.exportTable() : ctx.dataTable;
   }
+  // A header row, then the values themselves: Google's dataTableToCsv() has
+  // no header and writes numbers as displayed (123,456.789).
+  function tableToCsv(dt) {
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    function field(v) {
+      if (v == null) return "";
+      if (v instanceof Date) {
+        var t = two(v.getHours()) + ":" + two(v.getMinutes()) + ":" + two(v.getSeconds());
+        v = v.getFullYear() + "-" + two(v.getMonth() + 1) + "-" + two(v.getDate())
+          + (t === "00:00:00" ? "" : " " + t);
+      }
+      v = String(v);
+      return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    }
+    var out = [], row = [], r, c;
+    for (c = 0; c < dt.getNumberOfColumns(); c++) row.push(field(dt.getColumnLabel(c)));
+    out.push(row.join(","));
+    for (r = 0; r < dt.getNumberOfRows(); r++) {
+      for (row = [], c = 0; c < dt.getNumberOfColumns(); c++) row.push(field(dt.getValue(r, c)));
+      out.push(row.join(","));
+    }
+    return out.join("\n") + "\n";
+  }
   function downloadCSV(ctx) {
     if (!ctx.dataTable) { alert("No data table to export."); return; }
-    var csv = google.visualization.dataTableToCsv(currentTable(ctx));
+    var csv = tableToCsv(currentTable(ctx));
     var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     triggerDownload(blob, "googlechart_data.csv");
   }

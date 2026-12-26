@@ -21,7 +21,7 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 
 <img src="images/bubble_play.png" width="900" alt="A googlechart bubble chart of child poverty and premature death by state, with a year slider and a Play button; the bubbles are colored by whether the uninsured rate is 10 percent or more">
 
-`googlechart` is a sibling of [sparkta2](https://github.com/ericabooth/sparkta2-stata-public) and does not replace it. Use sparkta2 with its `offline` option when the page has to open without internet access (briefs, embargoed reports), and when you need sub-state geography. Use googlechart for live web embeds, dashboards, polished default tooltips, and chart types sparkta2 doesn't cover (combo, bubble-with-Play, animated line, searchable table, geo).
+`googlechart` is a sibling of [sparkta2](https://github.com/ericabooth/sparkta2-stata-public) and does not replace it. Use sparkta2 with its `offline` option when the page has to open without internet access (briefs, embargoed reports), and when you need sub-state geography. Use googlechart for live web embeds, dashboards, hover tooltips, and chart types sparkta2 does not draw (combo, bubble-with-Play, animated line, searchable table, geo).
 
 |                            | sparkta2                                                          | googlechart                                                       |
 |----------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------|
@@ -66,9 +66,9 @@ capture mkdir "`out'"
 googlechart ... , export("`out'/01_column.html")
 ```
 
-## Network requirement (read this)
+## Network requirement
 
-The output HTML loads `https://www.gstatic.com/charts/loader.js` at view time, then fetches per-chart-type packages (corechart, geochart, controls, ...) lazily. This is required by Google's Terms of Service: `loader.js` cannot be self-hosted or bundled into the HTML.
+The output HTML loads `https://www.gstatic.com/charts/loader.js` at view time, then fetches per-chart-type packages (corechart, geochart, controls, ...). Google's Terms of Service require this: `loader.js` cannot be self-hosted or bundled into the HTML.
 
 Consequences:
 
@@ -107,6 +107,7 @@ For a runnable gallery exercising every chart type, see [test_googlechart.do](te
 
 ## Changelog
 
+- **0.1.12** (2026-12-27): **Download CSV** writes a header row and each value at full precision, with dates as YYYY-MM-DD. Without `levelorder()`, the levels of a `type(divbar)` keep their sides and colors when `filters()` change. `time()` takes a numeric variable.
 - **0.1.11** (2026-12-27): `name()`, `over()`, and `tooltipvars()` write a date variable as YYYY-MM-DD, and line, area, column, and bar charts then use a date axis. `type(divbar)` with an even number of levels and no `centerlevel()` draws half the levels on each side of zero. Axes and tables show the year 2020 rather than 2,020, and codes such as 007 keep their zeros. Lines run in the order of the x axis. A note says when several rows share a category, or when `levelorder()` leaves out a level.
 - **0.1.10** (2026-12-25): `type(timeline)` draws every date on the same calendar day in every time zone. Numbers stored as `float` are written with the fewest digits that identify them, so 18.8 is written as 18.8. With `splitcenter`, hover text shows each share without a sign. A range slider for a year shows 2020 rather than 2,020.
 - **0.1.9** (2026-12-19): `type(divbar)` draws the `centerlevel()` level just right of zero by default. In this layout the legend, the data table, and the CSV list the levels left of zero from the center out, and the table and the CSV give their shares as negative numbers. The new `splitcenter` option splits the center level half on each side of zero. `type(geo)` uses the full color ramp of every `scheme()`, so map colors can differ from earlier versions.

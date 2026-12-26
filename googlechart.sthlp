@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.11  2026-12-27}{...}
+{* *! version 0.1.12  2026-12-27}{...}
 {vieweralsosee "[G] graph" "help graph"}{...}
 {vieweralsosee "sparkta2" "help sparkta2"}{...}
 {viewerjumpto "Syntax" "googlechart##syntax"}{...}
@@ -48,7 +48,7 @@ and y).  To draw several series, put them in long form and use {cmd:over()}.
 
 {pstd}
 {bf:Use googlechart when:} you want native filter dropdowns / range sliders
-({help googlechart##filters:filters() option}), polished default tooltips,
+({help googlechart##filters:filters() option}), hover tooltips,
 animations on most chart types, and types that sparkta2 does not draw itself:
 bubble, combo, timeline, country maps, and a searchable table.
 
@@ -98,7 +98,7 @@ them, and you do not need them; see
 {synoptset 30 tabbed}{...}
 {syntab :Data shape}
 {synopt :{cmd:name(}{it:varname}{cmd:)}}category / item / region label; see {help googlechart##technical:Technical notes} for dates{p_end}
-{synopt :{cmd:over(}{it:varname}{cmd:)}}series / group / color dimension{p_end}
+{synopt :{cmd:over(}{it:varname}{cmd:)}}series / group / color dimension; {cmd:pie}, {cmd:donut}, and {cmd:geo} do not use it, and {cmd:histogram} shows it only in the hover text{p_end}
 {synopt :{cmd:level(}{it:varname}{cmd:)}}response level (Likert) for {cmd:divbar}{p_end}
 {synopt :{cmd:levelorder(}{it:string}{cmd:)}}pipe-separated explicit level order, without spaces around the pipes; default order of first appearance; a level left out is not drawn, and a note names it{p_end}
 {synopt :{cmd:centerlevel(}{it:string}{cmd:)}}centering level for {cmd:divbar} (e.g. Neutral); if omitted, the middle level when the number of levels is odd, and none when it is even (half the levels are then drawn on each side of zero); must be one of the {cmd:levelorder()} entries or, without {cmd:levelorder()}, a value of {cmd:level()} in the data, or {cmd:googlechart} stops with an error{p_end}
@@ -119,7 +119,8 @@ them, and you do not need them; see
 {synopt :{cmd:labelwrap(}{it:#}|{bf:none}{cmd:)}}divbar row-label wrap width (default 50 chars; {bf:none} disables){p_end}
 {synopt :{cmd:tablesearch}}free-text Search box above {cmd:type(table)}; substring match across all columns{p_end}
 {synopt :{cmd:tableheadersticky}}accepted for compatibility; {cmd:type(table)} headers are sticky on scroll whether or not it is given{p_end}
-{synopt :{cmd:time(}{it:varname}{cmd:)}}for {cmd:type(bubble)}: time dimension that drives a Play button + range slider (requires a {it:panel}: one row per entity per value of {it:varname}){p_end}
+{synopt :{cmd:tablefrozencols(}{it:#}{cmd:)}}accepted for compatibility; it has no effect{p_end}
+{synopt :{cmd:time(}{it:varname}{cmd:)}}for {cmd:type(bubble)}: numeric time dimension that drives a Play button + range slider (requires a {it:panel}: one row per entity per value of {it:varname}){p_end}
 {synopt :{cmd:georegion(}{it:string}{cmd:)}}geo region: {bf:world} | {bf:US} | {bf:150} | etc.{p_end}
 {synopt :{cmd:georesolution(}{it:string}{cmd:)}}{bf:countries} | {bf:provinces} | {bf:us-states} (alias for {bf:provinces}){p_end}
 {synopt :{cmd:combotypes(}{it:string}{cmd:)}}pipe-separated chart type per series for {cmd:combo}, in the order the series first appear: {bf:bars} | {bf:line} | {bf:area}{p_end}
@@ -141,7 +142,7 @@ them, and you do not need them; see
 {synopt :{cmd:note(}{it:string}{cmd:)}}page-foot attribution{p_end}
 {synopt :{cmd:xlabel(}{it:string}{cmd:)}}x-axis title (on {cmd:type(bar)}, the title of the vertical category axis){p_end}
 {synopt :{cmd:ylabel(}{it:string}{cmd:)}}y-axis title (on {cmd:type(bar)}, the title of the horizontal value axis){p_end}
-{synopt :{cmd:namelabel(}{it:string}{cmd:)}}override the category-column display name{p_end}
+{synopt :{cmd:namelabel(}{it:string}{cmd:)}}override the category-column display name (not used by {cmd:scatter}, {cmd:bubble}, {cmd:geo}, {cmd:timeline}, {cmd:table}, and {cmd:histogram}){p_end}
 {synopt :{cmd:valuelabel(}{it:string}{cmd:)}}override the value-column display name ({cmd:pie}, {cmd:donut}, and {cmd:geo} only){p_end}
 {synopt :{cmd:width(}{it:#}{cmd:)}} default 980{p_end}
 {synopt :{cmd:height(}{it:#}{cmd:)}} default 644{p_end}
@@ -165,7 +166,7 @@ To get a dropdown for a numeric variable such as {it:year}, give it a value
 label or make a string copy.
 
 {pstd}
-{bf:Every chart type.}  {cmd:filters()} works with all fourteen types.  The
+{bf:Every chart type.}  {cmd:filters()} works with every type.  The
 page keeps the rows {cmd:googlechart} wrote; when a control changes, it keeps
 the rows that pass every control and builds the chart again from those rows.
 So {cmd:over()} series, {cmd:divbar} levels, histogram buckets and pie slices
@@ -198,8 +199,9 @@ total into a slice named Other.
 contain the data behind the chart as it is currently filtered, not all rows; for
 {cmd:type(table)} they contain the rows on screen after the filters and the
 Search box.  For {cmd:type(divbar)} without {cmd:splitcenter}, they list the
-levels left of zero as negative numbers.  The table on the page shows at most the
-first 500 rows; the CSV contains them all.  PNG and SVG export the chart as
+levels left of zero as negative numbers.  The CSV has a header row, all rows, and
+the values at full precision, with dates as YYYY-MM-DD.  The table on the page
+shows at most the first 500 rows and rounds numbers to three decimals.  PNG and SVG export the chart as
 drawn.
 Series and slice colors stay tied to the unfiltered series, so a series keeps
 its color when others are filtered out (except on {cmd:type(bubble)}).  {cmd:animate} applies to the first draw.
@@ -224,8 +226,8 @@ file contains the data and the package's own drawing code (about 90 KB before
 the data), but not the Google Charts library itself: that is fetched from
 the CDN at https://www.gstatic.com/charts/loader.js at view time, and the
 per-chart-type packages (corechart, controls, geochart, timeline, ...) are
-fetched lazily after that.  This is a hard requirement of Google's Terms of
-Service: the loader.js code may not be self-hosted or bundled into your
+fetched after that.  Google's Terms of
+Service require this: the loader.js code may not be self-hosted or bundled into your
 output.
 
 {pstd}
@@ -234,7 +236,7 @@ reports), use sparkta2 instead.  See {help sparkta2}.
 
 
 {marker limitations}{...}
-{title:Limitations worth knowing}
+{title:Limitations}
 
 {phang}{bf:Geo resolution stops at US state level.}  GeoChart does not
 support county FIPS, school-district shapes, or any custom GeoJSON.  For
@@ -284,6 +286,23 @@ controls panel and renders only the chart card.{p_end}
 is in the package's GitHub repository (https://github.com/ericabooth/googlechart-stata-public);
 {cmd:net install} does not copy it.  Each example below writes its HTML file
 to the current working directory.{p_end}
+
+
+{dlgtab:Examples with data installed with Stata}
+
+{phang}{cmd}sysuse uslifeexp, clear{p_end}
+{phang}{cmd}googlechart le year, type(line) title("US life expectancy") export("line.html"){p_end}
+{phang}{cmd}sysuse auto, clear{p_end}
+{phang}{cmd}googlechart weight mpg, type(scatter) over(foreign) xlabel("Weight (lbs.)") ylabel("MPG") export("scatter.html"){p_end}
+{phang}{cmd}googlechart mpg, type(histogram) bucketsize(5) filters(foreign) export("histogram.html"){p_end}
+{phang}{cmd}googlechart, type(table) tooltipvars(make price mpg foreign) tablesearch datatable export("table.html"){p_end}
+{phang}{cmd}sysuse census, clear{p_end}
+{phang}{cmd}generate code = "US-" + state2{p_end}
+{phang}{cmd}googlechart medage, name(code) type(geo) georegion("US") georesolution("us-states") export("geo.html"){p_end}
+
+{phang}The examples that follow show more options.  Their variable names
+({it:poverty_rate}, {it:region}, and others) stand for variables in your own
+data; {bf:test_googlechart.do} creates data for charts of these types.{p_end}
 
 
 {dlgtab:1. Column chart: mean poverty by region}
@@ -469,7 +488,7 @@ text; {cmd:subtitle()} and {cmd:note()} may contain HTML markup.
 {pstd}
 {bf:Dates.}  In {cmd:name()}, {cmd:over()}, and {cmd:tooltipvars()}, a date is written
 as YYYY-MM-DD; a weekly to half-yearly date is written as the first day of its
-period.  A line, area, column, or bar chart then has a date axis.  In
+period, and a business date ({cmd:%tb}) as its number.  A line, area, column, or bar chart then has a date axis.  In
 {cmd:time()} and {cmd:filters()}, a date is its underlying number, so use a year, or
 a string copy in {cmd:filters()}.  Whole numbers from 1500 to 2200 on
 the axis of {cmd:name()} and in {cmd:type(table)} are shown as years, without a

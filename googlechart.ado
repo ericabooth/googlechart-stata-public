@@ -1,5 +1,8 @@
-*! googlechart v0.1.11  2026-12-27
+*! googlechart v0.1.12  2026-12-27
 * Versions
+*   0.1.12 2026-12-27  the CSV download has a header row and full-precision values;
+*                      without levelorder(), the levels of a divbar keep their
+*                      sides and colors when filters() change
 *   0.1.11 2026-12-27  name() and tooltipvars() write dates as YYYY-MM-DD; divbar
 *                      without a center level puts half the levels on each side of
 *                      zero; axes and tables show the year 2020, not 2,020; codes
@@ -29,7 +32,7 @@
 *!   - googlechart uses Google Charts CDN (https://www.gstatic.com);
 *!     HTML requires network at view time per Google ToS.  In return:
 *!     14 native chart types, interactive filters (filters()) on every
-*!     type, native animations, polished default tooltips.
+*!     type, native animations, hover tooltips.
 *!
 *! Authorship: Eric Booth, Texas 2036.  Built atop Google Charts
 *! (https://developers.google.com/chart) -- not affiliated with Google.
@@ -56,7 +59,7 @@ program define googlechart, rclass
         LEVELORDer(string)                                         ///
         CENTERlevel(string)                                        ///
         SPLITcenter                                                ///
-        TIME(varname)                                              ///
+        TIME(varname numeric)                                      ///
         STARTvar(varname)                                          ///
         ENDvar(varname)                                            ///
         SIZEvar(varname numeric)                                   ///
@@ -708,8 +711,9 @@ string scalar _gc_lostlevels(string scalar v, string scalar tu, string scalar li
     for (i = 1; i <= rows(obs); i++) t[i] = _gc_jtext(obs[i], v)
     t = uniqrows(t)
     out = ""
+    list = "|" + _gc_jstr(list) + "|"
     for (i = 1; i <= rows(t); i++) {
-        if (strpos("|" + _gc_jstr(list) + "|", "|" + t[i] + "|") == 0 | t[i] == "") {
+        if (strpos(list, "|" + t[i] + "|") == 0 | t[i] == "") {
             out = out + (out == "" ? "" : ", ") + (t[i] == "" ? "(missing)" : t[i])
         }
     }
@@ -796,13 +800,16 @@ real scalar _gc_hasdup(string scalar vars, string scalar tu)
 {
     string rowvector vv
     string colvector key
-    real scalar j
+    real colvector obs
+    real scalar i, j
 
-    vv = tokens(vars)
-    key = J(rows(st_data(., tu, tu)), 1, "")
+    // compare the text the page shows: .a and .b are both blank, and two
+    // codes can have the same label
+    vv  = tokens(vars)
+    obs = selectindex(st_data(., tu))
+    key = J(rows(obs), 1, "")
     for (j = 1; j <= cols(vv); j++) {
-        if (st_isstrvar(vv[j])) key = key :+ char(31) :+ st_sdata(., vv[j], tu)
-        else                    key = key :+ char(31) :+ strofreal(st_data(., vv[j], tu), "%21.0g")
+        for (i = 1; i <= rows(obs); i++) key[i] = key[i] + char(31) + _gc_jtext(obs[i], vv[j])
     }
     return(rows(uniqrows(key)) < rows(key))
 }
