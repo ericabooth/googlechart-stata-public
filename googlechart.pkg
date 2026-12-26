@@ -1,18 +1,15 @@
 v 3
-d Draw interactive Google Charts (Visualization API) figures from Stata.
-d Create an interactive HTML page, dashboard,
-d or single embeddable iframe from any Stata dataset.
+d googlechart: draw interactive Google Charts (Visualization API) figures from Stata
 d
-d Fourteen chart types: column, bar, line, area, combo, pie, donut,
-d scatter, bubble, geo (country + US-state level), timeline, table
-d (with built-in free-text search), histogram, divbar (Pew-style
-d diverging stacked bar).  Filter dropdowns and range sliders
-d (filters()) on every type.  Animation on most types.  Neutral
-d default colors.
-d
-d Needs no other Stata package.  The output
-d HTML loads https://www.gstatic.com/charts/loader.js, as Google's terms
-d require, and therefore needs network access at view time.
+d googlechart draws an interactive chart from the data in memory with the
+d Google Charts library and saves it as an HTML page, a dashboard, or an
+d iframe to embed. The chart types are column, bar, line, area, combo,
+d pie, donut, scatter, bubble, geo (countries and US states), timeline,
+d table, histogram, and divbar (diverging stacked bars for Likert items).
+d filters() adds dropdowns and range sliders, and options add an export
+d menu, a data table with a CSV download, and animation. The page loads
+d Google's chart library from gstatic.com, as Google's terms require, so
+d viewing it needs an internet connection.
 d
 d Requires: Stata 17+, network at view time for the resulting HTML.
 d
