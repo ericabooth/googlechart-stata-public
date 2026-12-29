@@ -1,8 +1,8 @@
 # googlechart
 
-**Stata wrapper for the Google Charts (Visualization API) library.**
+`googlechart` draws interactive Google Charts from a Stata dataset and saves them as an HTML page, a dashboard, or a single iframe that you can embed.
 
-Create an interactive HTML page, dashboard, or single embeddable iframe from any Stata dataset. The page loads Google Charts when it opens, so it needs internet access. The command supports fourteen chart types, native filter dropdowns, animations, an interactive searchable table, and a Pew-style diverging stacked bar.
+It supports fourteen chart types, including a searchable table and a Pew-style diverging stacked bar, and it can add filter dropdowns and animations. The page loads Google Charts when it opens, so it needs internet access.
 
 ```stata
 * Column chart with animate-on-scroll + Export menu
@@ -21,7 +21,7 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 
 <img src="images/bubble_play.png" width="900" alt="A googlechart bubble chart of child poverty and premature death by state, with a year slider and a Play button; the bubbles are colored by whether the uninsured rate is 10 percent or more">
 
-`googlechart` is a sibling of [sparkta2](https://github.com/ericabooth/sparkta2-stata-public) and does not replace it. Use sparkta2 with its `offline` option when the page has to open without internet access (briefs, embargoed reports), and when you need sub-state geography. Use googlechart for live web embeds, dashboards, hover tooltips, and chart types sparkta2 does not draw (combo, bubble-with-Play, animated line, searchable table, geo).
+`googlechart` does not replace [sparkta2](https://github.com/ericabooth/sparkta2-stata-public), which also makes interactive charts from Stata. Use sparkta2 with its `offline` option when the page has to open without internet access (briefs, embargoed reports), and when you need sub-state geography. Use googlechart for live web embeds, dashboards, hover tooltips, and chart types sparkta2 does not draw (combo, bubble-with-Play, animated line, searchable table, geo).
 
 |                            | sparkta2                                                          | googlechart                                                       |
 |----------------------------|-------------------------------------------------------------------|-------------------------------------------------------------------|
@@ -35,7 +35,7 @@ Live example site here: https://ericabooth.github.io/GoogleChart_Example_Site/
 
 `column` `bar` `line` `area` `combo` `pie` `donut` `scatter` `bubble` `geo` `timeline` `table` `histogram` `divbar`
 
-- `divbar` (Pew-style diverging stacked bar) sign-flips the negative-side levels and stacks them with Google's `isStacked`. The neutral level is drawn just right of zero; add `splitcenter` to center it on zero and to have each side darken from the center out. Long row labels auto-wrap to ~50 chars.
+- `divbar` (Pew-style diverging stacked bar) gives the negative-side levels a negative sign and stacks them with Google's `isStacked`. The neutral level is drawn just right of zero. Add `splitcenter` to center it on zero and to have each side darken from the center out. Long row labels wrap at ~50 characters.
 - `table` has a sticky header, and its numbers use digits of equal width. Add `tablesearch` for a free-text Search box. The header is sticky whether or not you give `tableheadersticky`, which is accepted for compatibility.
 - `pie` / `donut` put the legend below the chart, in the standard 980 x 644 frame; set `width()` and `height()` for a squarer one. Move the legend with `legendpos(top|right|left|none)`; `legendpos()` applies to pie and donut.
 
@@ -58,7 +58,7 @@ help googlechart
 
 ### Choosing a working folder for the output HTML
 
-All `googlechart` commands write their HTML to the path you give in `export()`. The package does not manage a "working directory" of its own; you control where the file is written, and an existing file of that name is replaced. A common pattern in scripts:
+`googlechart` writes its HTML to the path you give in `export()`, and it replaces an existing file of that name. The package has no "working directory" setting of its own, so scripts often set the folder first:
 
 ```stata
 local out "`c(pwd)'/charts"
@@ -68,9 +68,9 @@ googlechart ... , export("`out'/01_column.html")
 
 ## Network requirement
 
-The output HTML loads `https://www.gstatic.com/charts/loader.js` at view time, then fetches per-chart-type packages (corechart, geochart, controls, ...). Google's Terms of Service require this: `loader.js` cannot be self-hosted or bundled into the HTML.
+The output HTML loads `https://www.gstatic.com/charts/loader.js` when someone opens it, and then fetches the packages for its chart type (corechart, geochart, controls, ...). Google's Terms of Service require this: `loader.js` cannot be self-hosted or bundled into the HTML.
 
-Consequences:
+As a result:
 
 - The HTML contains your data and the package's own drawing code (about 90 KB before the data), but not the Google Charts library, so it won't render without internet access.
 - Texas county choropleth / school-district maps are NOT supported by Google's GeoChart (it stops at US-state level). Use sparkta2 for sub-state US geography.
@@ -101,7 +101,7 @@ googlechart poverty_rate, name(region) type(column)             ///
     export("01_column.html")
 ```
 
-For a runnable gallery exercising every chart type, see [test_googlechart.do](test_googlechart.do) in this repository. `net install` does not copy it, so download it from here. [test_googlechart_filters.do](test_googlechart_filters.do) writes one `filters()` page per chart type and checks what each page contains.
+[test_googlechart.do](test_googlechart.do), in this repository, is a gallery you can run that draws every chart type. `net install` does not copy it, so download it from here. [test_googlechart_filters.do](test_googlechart_filters.do) writes one `filters()` page per chart type and checks what each page contains.
 
 <img src="images/diverging_bar.png" width="900" alt="A googlechart diverging bar chart of three made-up survey items: disagreement to the left of zero, agreement to the right, and the neutral answers centered on zero">
 
