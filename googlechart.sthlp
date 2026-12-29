@@ -35,38 +35,34 @@
 {title:Description}
 
 {pstd}
-{cmd:googlechart} renders an interactive Google Charts visualization from a
-long-form Stata dataset and writes one HTML file.  The package is a
-{bf:sibling} to sparkta2 and does not replace it: with its {cmd:offline} option,
-sparkta2 writes D3 and TopoJSON into the file, while googlechart uses the Google
-Charts loader at gstatic.com (CDN-only, requires network at view time).  sparkta2
-is on GitHub, not SSC: https://github.com/ericabooth/sparkta2-stata-public.
+{cmd:googlechart} draws an interactive Google Charts chart from a long-form
+Stata dataset and writes it to one HTML file.  The page loads Google Charts from
+gstatic.com when it opens, so it needs internet access.
 
 {pstd}
 Each type draws one numeric variable ({cmd:scatter} and {cmd:bubble} draw two, x
 and y).  To draw several series, put them in long form and use {cmd:over()}.
 
 {pstd}
-{bf:Use googlechart when:} you want native filter dropdowns / range sliders
-({help googlechart##filters:filters() option}), hover tooltips,
-animations on most chart types, and types that sparkta2 does not draw itself:
-bubble, combo, timeline, country maps, and a searchable table.
+{cmd:googlechart} does not replace sparkta2, which also makes interactive charts
+from Stata.  Use {cmd:googlechart} for filter dropdowns and range sliders (see the
+{help googlechart##filters:filters() option}), hover tooltips, animation on most
+chart types, and the types that sparkta2 does not draw itself: bubble, combo,
+timeline, country maps, and a searchable table.  Use sparkta2 when the HTML must
+work offline (LaTeX deck handouts, embargoed reports), when you need a map of
+Texas counties or school districts, or when you want bivariate or hexbin maps.
+With its {cmd:offline} option, sparkta2 writes D3 and TopoJSON into the file.
+sparkta2 is on GitHub, not SSC:
+https://github.com/ericabooth/sparkta2-stata-public.
 
 {pstd}
-{bf:Use sparkta2 when:} the HTML must work offline (LaTeX deck handouts,
-embargoed reports), the visualization is a Texas county / school-district
-choropleth, or you want bivariate / hexbin maps.
-
-{pstd}
-Colors come from {cmd:scheme()}, which selects among the built-in palettes
-({bf:default}, {bf:blues}, {bf:reds}, {bf:viridis}, and others).  If you omit
-it, {cmd:googlechart} uses {bf:default}, Google Charts' standard series colors;
-{cmd:type(geo)} uses {bf:blues}.  {cmd:type(divbar)} always uses reds and blues
-and ignores {cmd:scheme()}.  The
-{cmd:tx2036style} option and the {bf:tx2036} palette are an {it:internal} house
-style used in the author's own workflows.  They are off unless you ask for
-them, and you do not need them; see
-{help googlechart##technical:Technical notes}.
+{cmd:scheme()} selects one of the built-in palettes ({bf:default}, {bf:blues},
+{bf:reds}, {bf:viridis}, and others).  If you omit it, {cmd:googlechart} uses
+{bf:default}, Google Charts' standard series colors, except that {cmd:type(geo)}
+uses {bf:blues}.  {cmd:type(divbar)} always uses reds and blues and ignores
+{cmd:scheme()}.  The {cmd:tx2036style} option and the {bf:tx2036} palette are an
+internal house style used in the author's own work.  They are off by default, and
+you do not need them; see {help googlechart##technical:Technical notes}.
 
 
 {marker types}{...}
@@ -114,13 +110,13 @@ them, and you do not need them; see
 {synopt :{cmd:normalize}}with {cmd:stacked}, scale each bar to 100%{p_end}
 {synopt :{cmd:directlabels}}values on bars (column/bar, via annotation role); switches pie/donut slice text from value to percentage{p_end}
 {synopt :{cmd:innerradius(}{it:#}{cmd:)}}donut hole fraction, greater than 0 and less than 1 (default 0.45){p_end}
-{synopt :{cmd:legendpos(}{it:string}{cmd:)}}legend placement for {cmd:pie} and {cmd:donut}: {bf:top} | {bf:right} | {bf:bottom} | {bf:left} | {bf:none}; default {bf:bottom}.  Other chart types place their legend themselves.{p_end}
+{synopt :{cmd:legendpos(}{it:string}{cmd:)}}legend placement for {cmd:pie} and {cmd:donut}: {bf:top} | {bf:right} | {bf:bottom} | {bf:left} | {bf:none}; default {bf:bottom}; the other chart types place their own legend{p_end}
 {synopt :{cmd:bucketsize(}{it:#}{cmd:)}}explicit histogram bucket width (default auto){p_end}
 {synopt :{cmd:labelwrap(}{it:#}|{bf:none}{cmd:)}}divbar row-label wrap width (default 50 chars; {bf:none} disables){p_end}
 {synopt :{cmd:tablesearch}}free-text Search box above {cmd:type(table)}; substring match across all columns{p_end}
 {synopt :{cmd:tableheadersticky}}accepted for compatibility; {cmd:type(table)} headers are sticky on scroll whether or not it is given{p_end}
 {synopt :{cmd:tablefrozencols(}{it:#}{cmd:)}}accepted for compatibility; it has no effect{p_end}
-{synopt :{cmd:time(}{it:varname}{cmd:)}}for {cmd:type(bubble)}: numeric time dimension that drives a Play button + range slider (requires a {it:panel}: one row per entity per value of {it:varname}){p_end}
+{synopt :{cmd:time(}{it:varname}{cmd:)}}for {cmd:type(bubble)}: numeric time variable for a Play button and range slider (requires a panel: one row per entity per value of {it:varname}){p_end}
 {synopt :{cmd:georegion(}{it:string}{cmd:)}}geo region: {bf:world} | {bf:US} | {bf:150} | etc.{p_end}
 {synopt :{cmd:georesolution(}{it:string}{cmd:)}}{bf:countries} | {bf:provinces} | {bf:us-states} (alias for {bf:provinces}){p_end}
 {synopt :{cmd:combotypes(}{it:string}{cmd:)}}pipe-separated chart type per series for {cmd:combo}, in the order the series first appear: {bf:bars} | {bf:line} | {bf:area}{p_end}
@@ -131,7 +127,7 @@ them, and you do not need them; see
 {synopt :{cmd:scheme(}{it:string}{cmd:)}}color palette: {bf:default} | {bf:blues} | {bf:reds} | {bf:greens} | {bf:oranges} | {bf:purples} | {bf:rdbu} | {bf:rdylgn} | {bf:viridis}; default {bf:default}{p_end}
 {synopt :{cmd:download}}include the Export menu (PNG/SVG); {cmd:type(table)} has no picture to save, so use {cmd:datatable} there for a CSV{p_end}
 {synopt :{cmd:datatable}}add CSV download + "View data table" toggle{p_end}
-{synopt :{cmd:animate}}IntersectionObserver-gated draw (chart appears + animates when scrolled into view){p_end}
+{synopt :{cmd:animate}}draw and animate the chart when it is scrolled into view{p_end}
 {synopt :{cmd:downloadpos(}{it:string}{cmd:)}}{bf:side} (default) | {bf:below} | {bf:none}{p_end}
 {marker filters}{...}
 {synopt :{cmd:filters(}{it:varlist}{cmd:)}}one filter control per variable in the sidebar: a dropdown for a string or value-labeled variable, a low/high range slider for any other numeric variable; works with every {cmd:type()}; see {help googlechart##filtersdetail:Filters}{p_end}
@@ -149,7 +145,7 @@ them, and you do not need them; see
 
 {syntab :Output}
 {synopt :{cmd:export(}{it:path}{cmd:)}}output HTML path; default {bf:googlechart_{it:type}.html} in cwd; an existing file is replaced, but not the dataset in memory or a file that ends in {bf:.dta}, {bf:.do}, or {bf:.ado}{p_end}
-{synopt :{cmd:noopen}}accepted for compatibility; {cmd:googlechart} never opens a browser, it only prints a clickable link{p_end}
+{synopt :{cmd:noopen}}accepted for compatibility; {cmd:googlechart} never opens a browser and only prints a clickable link{p_end}
 {synoptline}
 
 
@@ -166,52 +162,50 @@ To get a dropdown for a numeric variable such as {it:year}, give it a value
 label or make a string copy.
 
 {pstd}
-{bf:Every chart type.}  {cmd:filters()} works with every type.  The
-page keeps the rows {cmd:googlechart} wrote; when a control changes, it keeps
-the rows that pass every control and builds the chart again from those rows.
-So {cmd:over()} series, {cmd:divbar} levels, histogram buckets and pie slices
-are all computed from the filtered rows.  A filter variable does not have to
-be one of the plotted variables.  On {cmd:type(table)} it is not shown as a
-column unless you also list it in {cmd:tooltipvars()}.
+{cmd:filters()} works with all chart types.  When a control changes, the page
+draws the chart again from the rows that pass all the controls, so {cmd:over()}
+series, {cmd:divbar} levels, histogram buckets, and pie slices are computed from
+the filtered rows.  A filter variable does not have to be one of the plotted
+variables.  On {cmd:type(table)} it is not shown as a column unless you also list
+it in {cmd:tooltipvars()}.
 
 {pstd}
-{bf:How controls combine.}  A row must pass every control.  A row whose
-filter value is missing is shown only while that control is at {bf:All} (or
-the full range).  With more than one control, a {bf:Reset filters} button
-returns them all to {bf:All}.  If no row passes, the chart area shows a message
-to that effect.
+A row whose filter value is missing is shown only while that control is at
+{bf:All} (or the full range).  With more than one control, a {bf:Reset filters}
+button returns them all to {bf:All}.  If no row passes, the chart area shows a
+message to that effect.
 
 {pstd}
-{bf:One value per category.}  Bar, column, line, area and combo charts
-draw one value per category (and per {cmd:over()} series).  If several rows
-share a category, the chart shows the last of them, so choose filters that
-narrow each category to one row.  For example, for data with one row per
-region, sector and year, use {cmd:name(region) over(sector) filters(year)}
-and set the year range to a single year.  {cmd:googlechart} prints a note when
-the plotted rows repeat a {cmd:name()}/{cmd:over()} combination, with or without
-{cmd:filters()}; a {cmd:divbar} does the same for {cmd:name()}/{cmd:level()}.  Pie and
-donut charts draw a slice for every row, and combine slices under 0.5% of the
-total into a slice named Other.
+Bar, column, line, area, and combo charts draw one value per category (and per
+{cmd:over()} series).  If several rows share a category, the chart shows the last
+of them, so choose filters that narrow each category to one row.  For example,
+for data with one row per region, sector, and year, use
+{cmd:name(region) over(sector) filters(year)} and set the year range to a single
+year.  {cmd:googlechart} prints a note when the plotted rows repeat a
+{cmd:name()}/{cmd:over()} combination, with or without {cmd:filters()}; for
+{cmd:type(divbar)}, the note is about {cmd:name()}/{cmd:level()}.  Pie and donut
+charts draw a slice for every row, and combine slices under 0.5% of the total
+into a slice named Other.
 
 {pstd}
-{bf:What else follows the filters.}  The row count under the sidebar reads
-{it:n} {bf:of} {it:N} {bf:rows}.  {bf:Download CSV} and {bf:View data table}
-contain the data behind the chart as it is currently filtered, not all rows; for
-{cmd:type(table)} they contain the rows on screen after the filters and the
-Search box.  For {cmd:type(divbar)} without {cmd:splitcenter}, they list the
-levels left of zero as negative numbers.  The CSV has a header row, all rows, and
-the values at full precision, with dates as YYYY-MM-DD.  The table on the page
-shows at most the first 500 rows and rounds numbers to three decimals.  PNG and SVG export the chart as
-drawn.
-Series and slice colors stay tied to the unfiltered series, so a series keeps
-its color when others are filtered out (except on {cmd:type(bubble)}).  {cmd:animate} applies to the first draw.
+The row count under the sidebar reads {it:n} {bf:of} {it:N} {bf:rows}.
+{bf:Download CSV} and {bf:View data table} contain the data behind the chart as it
+is currently filtered, not all rows; for {cmd:type(table)} they contain the rows
+on screen after the filters and the Search box.  For {cmd:type(divbar)} without
+{cmd:splitcenter}, they list the levels left of zero as negative numbers.  The CSV
+has a header row, all rows, and the values at full precision, with dates as
+YYYY-MM-DD.  The table on the page shows at most the first 500 rows and rounds
+numbers to three decimals.  PNG and SVG export the chart as drawn.
 
 {pstd}
-{bf:With tablesearch and time().}  On {cmd:type(table)}, {cmd:filters()} and
-{cmd:tablesearch} work together: the filters narrow the rows, then the Search
-box narrows them further, and the search text is kept when a filter changes.
-On {cmd:type(bubble)} with {cmd:time()}, the Play slider stays above the chart
-and plays through the filtered rows.
+A series or slice keeps its color when others are filtered out (except on
+{cmd:type(bubble)}).  {cmd:animate} applies only to the first draw.
+
+{pstd}
+You can use {cmd:filters()} and {cmd:tablesearch} together on {cmd:type(table)}.
+The filters narrow the rows, the Search box narrows them further, and the search
+text is kept when a filter changes.  On {cmd:type(bubble)} with {cmd:time()}, the
+Play slider stays above the chart and plays through the filtered rows.
 
 
 {marker network}{...}
@@ -221,71 +215,67 @@ and plays through the filtered rows.
 {cmd:googlechart} needs Stata 17 or later.
 
 {pstd}
-{bf:Important:} the output HTML requires network access at view time.  The
-file contains the data and the package's own drawing code (about 90 KB before
-the data), but not the Google Charts library itself: that is fetched from
-the CDN at https://www.gstatic.com/charts/loader.js at view time, and the
-per-chart-type packages (corechart, controls, geochart, timeline, ...) are
-fetched after that.  Google's Terms of
-Service require this: the loader.js code may not be self-hosted or bundled into your
-output.
+The output HTML needs internet access when someone opens it.  The file contains
+the data and the package's own drawing code (about 90 KB before the data), but
+not the Google Charts library.  The browser loads the library from
+https://www.gstatic.com/charts/loader.js and then fetches the packages for the
+chart type (corechart, controls, geochart, timeline, ...).  Google's Terms of
+Service require this: the loader.js code may not be self-hosted or bundled into
+your output.
 
 {pstd}
-If your deliverable must work offline (LaTeX deck handouts, embargoed
-reports), use sparkta2 instead.  See {help sparkta2}.
+If the page must work offline, use {help sparkta2} with its {cmd:offline} option.
 
 
 {marker limitations}{...}
 {title:Limitations}
 
-{phang}{bf:Geo resolution stops at US state level.}  GeoChart does not
-support county FIPS, school-district shapes, or any custom GeoJSON.  For
-Texas county / school-district choropleth, use sparkta2.{p_end}
+{phang}{cmd:type(geo)} cannot draw US areas smaller than a state.  Google's GeoChart
+does not support county FIPS codes, school-district shapes, or custom GeoJSON.
+For a map of Texas counties or school districts, use sparkta2.{p_end}
 
-{phang}{bf:No native diverging-bar mode.}  The {cmd:divbar} type builds one
-by sign-flipping the negative-side levels and stacking via {cmd:isStacked}.
-The {cmd:centerlevel()} level is drawn just right of zero, or split across
-zero with {cmd:splitcenter}.  Without {cmd:splitcenter}, the level next to the
-center on the left gets the darkest red, so Disagree is darker than Strongly
-disagree.
-Axis ticks display absolute values via custom {it:format} so readers see
-"40%, 20%, 0%, 20%, 40%" rather than negative numbers on the left half.{p_end}
+{phang}Google Charts has no diverging bar chart.  {cmd:type(divbar)} gives the
+levels on the negative side a negative sign and stacks them with Google's
+{cmd:isStacked}.  The {cmd:centerlevel()} level is drawn just right of zero, or
+split across zero with {cmd:splitcenter}.  Without {cmd:splitcenter}, the level
+next to the center on the left gets the darkest red, so Disagree is darker than
+Strongly disagree.  The axis shows absolute values, so readers see
+"40%, 20%, 0%, 20%, 40%" and no negative numbers on the left half.{p_end}
 
-{phang}{bf:Animation skips some chart types.}  Google Charts animates column,
-bar, line, area, combo, scatter, histogram, and diverging bar charts, and bubble
-charts without {cmd:time()}.  {cmd:pie} and {cmd:donut} fade in and scale up
-instead.  For {cmd:geo}, {cmd:timeline}, and {cmd:table}, {cmd:animate} only delays
-the drawing until the chart scrolls into view.{p_end}
+{phang}{cmd:animate} does not animate all chart types.  Google Charts animates
+column, bar, line, area, combo, scatter, histogram, and diverging bar charts, and
+bubble charts without {cmd:time()}.  {cmd:pie} and {cmd:donut} fade in and scale
+up instead.  For {cmd:geo}, {cmd:timeline}, and {cmd:table}, {cmd:animate} only
+delays the drawing until the chart scrolls into view.{p_end}
 
-{phang}{bf:isHtml tooltips disable PNG export.}  The package does not
-currently turn on isHtml tooltips so PNG export works on all corechart
-types.{p_end}
+{phang}Google's isHtml tooltips disable PNG export.  The package does not turn
+them on, so PNG export works on all corechart types.{p_end}
 
-{phang}{bf:animate is incompatible with directlabels on bar/column.}
-{cmd:directlabels} adds an annotation-role column, and Google Charts throws
-on {cmd:animation.startup} when that column is present, leaving the chart
-blank.  {cmd:googlechart} detects this combination on {cmd:type(bar)} and
-{cmd:type(column)}, drops {cmd:animate}, and prints a note.  Use one or the
-other on these types.{p_end}
+{phang}{cmd:animate} and {cmd:directlabels} cannot be used together on
+{cmd:type(bar)} and {cmd:type(column)}.  {cmd:directlabels} adds an annotation
+column, and with that column Google Charts gives an error on
+{cmd:animation.startup} and leaves the chart blank.  If you specify both options
+on these types, {cmd:googlechart} drops {cmd:animate} and prints a note.{p_end}
 
-{phang}{bf:time() needs a panel.}  {cmd:time(}{it:varname}{cmd:)} on
-{cmd:type(bubble)} animates one bubble per entity across the frames given by
-{it:varname}, so the data must be in long/panel form: one row per entity per
-time value (e.g. 51 states {c 215} 10 years = 510 rows).  A single
-cross-section gives the Play control only one frame and nothing moves.{p_end}
+{phang}{cmd:time(}{it:varname}{cmd:)} on {cmd:type(bubble)} needs panel data in
+long form: one row per entity per time value (e.g. 51 states {c 215} 10 years =
+510 rows).  The chart moves one bubble per entity through the values of
+{it:varname}.  With a single cross-section there is only one frame, and nothing
+moves.{p_end}
 
-{phang}{bf:PDF is intentionally omitted.}  Use your browser's File > Print
-to save the chart as PDF; a print stylesheet in the HTML hides the
-controls panel and renders only the chart card.{p_end}
+{phang}There is no PDF export.  Use your browser's File > Print to save the
+chart as PDF; a print stylesheet in the HTML hides the controls panel and prints
+only the chart card.{p_end}
 
 
 {marker examples}{...}
 {title:Examples}
 
-{phang}A runnable do-file exercising every chart type, {bf:test_googlechart.do},
-is in the package's GitHub repository (https://github.com/ericabooth/googlechart-stata-public);
-{cmd:net install} does not copy it.  Each example below writes its HTML file
-to the current working directory.{p_end}
+{phang}The do-file {bf:test_googlechart.do} draws every chart type.  It is in the
+package's GitHub repository
+(https://github.com/ericabooth/googlechart-stata-public), and {cmd:net install}
+does not copy it.  Each example below writes its HTML file to the current working
+directory.{p_end}
 
 
 {dlgtab:Examples with data installed with Stata}
@@ -342,8 +332,9 @@ data; {bf:test_googlechart.do} creates data for charts of these types.{p_end}
 {phang}{cmd}    width(640) height(540)                            ///{p_end}
 {phang}{cmd}    export("04_donut.html"){p_end}
 
-{phang}Pie / donut put the legend below the chart.  The default frame is
-980x644; {cmd:width(640) height(540)}, as here, makes the card fit the chart.
+{phang}By default, pie and donut charts have the legend below the chart.  The frame is
+980x644 unless you change it; {cmd:width(640) height(540)}, as here, makes the card
+fit the chart.
 Pass {cmd:legendpos(right)} to put the legend at the right.{p_end}
 
 
@@ -370,7 +361,7 @@ Pass {cmd:legendpos(right)} to put the legend at the right.{p_end}
 
 {dlgtab:7. Geo chart: US state choropleth}
 
-{phang}{it:Important:} only country and US-state level are supported.{p_end}
+{phang}Only country and US-state level are supported.{p_end}
 {phang}{cmd}googlechart value, name(state_code) type(geo)  ///{p_end}
 {phang}{cmd}    georegion("US") georesolution("us-states") ///{p_end}
 {phang}{cmd}    download datatable                         ///{p_end}
@@ -390,11 +381,10 @@ Pass {cmd:legendpos(right)} to put the legend at the right.{p_end}
 
 {dlgtab:9. Table: searchable, with sticky header}
 
-{phang}A free-text search box can be wired above the rendered table
-using {cmd:tablesearch}; rows filter live by substring match across all
-columns and the row count updates next to the input.  The header row stays
-visible while you scroll a long table; that is the default for every
-{cmd:type(table)} rendering and needs no option.{p_end}
+{phang}{cmd:tablesearch} adds a free-text Search box above the table.  As you
+type, the table keeps the rows in which any column contains the text, and the row
+count next to the box is updated.  The header row stays visible while you scroll a
+long table; {cmd:type(table)} needs no option for this.{p_end}
 
 {phang}{cmd}googlechart, type(table)                                     ///{p_end}
 {phang}{cmd}    tooltipvars(region poverty_rate uninsured_rate pop_thou) ///{p_end}
@@ -404,8 +394,7 @@ visible while you scroll a long table; that is the default for every
 {phang}{cmd}    export("09_table.html"){p_end}
 
 {phang}To add sidebar filters, add for example {cmd:filters(region_n urban)}.
-They combine with {cmd:tablesearch}: the filters narrow the rows first, and
-the Search box searches within what they keep.  See
+The Search box then searches the rows that pass the filters.  See
 {help googlechart##filtersdetail:Filters}.{p_end}
 
 
@@ -452,56 +441,65 @@ the Search box searches within what they keep.  See
 {marker technical}{...}
 {title:Technical notes}
 
-{pstd}
-{bf:House style.}  {cmd:tx2036style} and {cmd:scheme(tx2036)} apply the house
-style the author uses at Texas 2036.  They are internal conveniences, off
-unless you ask for them.  With {cmd:tx2036style}, the page requests the
-Montserrat font from Google Fonts when it opens; if that font cannot load (offline or
-blocked), the browser uses a system font and the chart still draws.  No style
-files are needed on your computer, and nothing about the house style can stop
-a chart made without {cmd:tx2036style}.
+{dlgtab:House style}
 
 {pstd}
-{bf:Mata function.}  To copy the chart data and the drawing code into the page
+{cmd:tx2036style} and {cmd:scheme(tx2036)} apply the house style the author uses at
+Texas 2036.  Both are internal and off by default.  With {cmd:tx2036style}, the
+page requests the Montserrat font from Google Fonts when it opens; if that font
+cannot load (offline or blocked), the browser uses a system font and the chart
+still draws.  You do not need any style files on your computer, and the house
+style cannot stop a chart made without {cmd:tx2036style}.
+
+{dlgtab:Mata function}
+
+{pstd}
+To copy the chart data and the drawing code into the page
 without running an operating-system command, {cmd:googlechart} defines one
 Mata function, {cmd:_googlechart_appendbytes()}, in the file
 {cmd:googlechart_appendfile.ado}.  Stata keeps a function defined in an
 ado-file private to that file, so it does not replace, and is not replaced by,
 a Mata function of the same name from another package or from your own
-session, and {cmd:mata clear} does not remove it.  The only name that matters
-is the file name: if another package installed its own
+session, and {cmd:mata clear} does not remove it.  A file with the same name can
+cause a conflict: if another package installed its own
 {cmd:googlechart_appendfile.ado} earlier on your {help adopath}, Stata would run
 that file instead.  {cmd:which googlechart_appendfile} shows which copy Stata
 uses.
 
+{dlgtab:Numbers and text in the page}
+
 {pstd}
-{bf:Numbers and text in the page.}  Numbers are written at full precision: a
-{cmd:float} variable at float precision (so 14.2 is written as
-14.2), and other numeric types so the value reads back exactly (for example,
-an ID of 123456790 or a total of 2.4e12 is written in full).  The page always
-uses a "." decimal point, whatever the {cmd:set dp} setting.  String values, value
+Numbers are written at full precision: a {cmd:float} variable at float precision
+(so 14.2 is written as 14.2), and other numeric types so the value reads back
+exactly (for example, an ID of 123456790 or a total of 2.4e12 is written in
+full).  The page always uses a "." decimal point, whatever the {cmd:set dp}
+setting.  String values, value
 labels and variable labels are written as they are: {bf:$} and {bf:`} in the data are
 not treated as macros, and quotes, line breaks, tabs and {bf:</} are escaped
 so the page still draws.  In {cmd:title()}, {bf:<} and {bf:>} are shown as
 text; {cmd:subtitle()} and {cmd:note()} may contain HTML markup.
 
 {pstd}
-{bf:Dates.}  In {cmd:name()}, {cmd:over()}, and {cmd:tooltipvars()}, a date is written
+{cmd:type(table)} reads markup in string values as HTML, so a value such as
+{bf:<NA>} is not visible in the page.
+
+{dlgtab:Dates}
+
+{pstd}
+In {cmd:name()}, {cmd:over()}, and {cmd:tooltipvars()}, a date is written
 as YYYY-MM-DD; a weekly to half-yearly date is written as the first day of its
-period, and a business date ({cmd:%tb}) as its number.  A line, area, column, or bar chart then has a date axis.  In
-{cmd:time()} and {cmd:filters()}, a date is its underlying number, so use a year, or
-a string copy in {cmd:filters()}.  Whole numbers from 1500 to 2200 on
-the axis of {cmd:name()} and in {cmd:type(table)} are shown as years, without a
-thousands separator.
+period, and a business date ({cmd:%tb}) as its number.  A line, area, column, or
+bar chart then has a date axis.  In {cmd:time()} and {cmd:filters()}, a date is its
+underlying number, so use a year, or a string copy in {cmd:filters()}.  Whole
+numbers from 1500 to 2200 on the axis of {cmd:name()} and in {cmd:type(table)} are
+shown as years, without a thousands separator.
+
+{dlgtab:Paths}
 
 {pstd}
-{bf:Table cells.}  {cmd:type(table)} reads markup in string values as HTML, so a
-value such as {bf:<NA>} is not visible in the page.
-
-{pstd}
-{bf:Paths.}  Give {cmd:export()} a full path.  {cmd:googlechart} expands a
-leading {bf:~} itself, but operating systems and Stata versions treat {bf:~}
-differently, so a full path is the safe choice.
+Give {cmd:export()} a full path.  {cmd:googlechart} expands a leading {bf:~}
+itself, but operating systems and Stata versions treat {bf:~} differently, so a
+full path is safer.
 
 
 {title:Companion book}
@@ -525,7 +523,5 @@ and is subject to the Google Charts Terms of Service.  This package is
 not affiliated with or endorsed by Google.
 
 {pstd}
-Design inheritance: the file layout, brand defaults, Export menu UX,
-animate-on-view pattern, and dashboard composer all mirror sparkta2.
-{help sparkta2} is the sister package and the right tool when offline
-HTML or Texas county / district choropleths are required.
+The file layout, brand defaults, Export menu, animation on scroll, and dashboard
+composer follow those of {help sparkta2}.{p_end}
